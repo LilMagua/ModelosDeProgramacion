@@ -1,0 +1,387 @@
+
+/* =====================================
+   VARIABLES GLOBALES
+===================================== */
+
+:root {
+    --color-fondo: #f5f6fa;
+    --color-superficie: #ffffff;
+
+    --color-primario: #252b48;
+    --color-primario-hover: #353d63;
+
+    --color-acento: #e8b85c;
+
+    --color-texto: #252b48;
+    --color-texto-secundario: #85899b;
+
+    --color-borde: #e8e9ef;
+    --color-error: #dc5353;
+
+    --radio: 14px;
+    --radio-grande: 20px;
+
+    --sombra: 0 5px 20px rgba(37, 43, 72, 0.06);
+
+    --ancho-contenido: 430px;
+}
+
+/* =====================================
+   CONFIGURACIÓN GENERAL
+===================================== */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--color-fondo);
+    color: var(--color-texto);
+    font-family: Arial, Helvetica, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+/* =====================================
+   ESTRUCTURA PRINCIPAL
+===================================== */
+
+.app {
+    width: 100%;
+    max-width: var(--ancho-contenido);
+    min-height: 100vh;
+    margin: 0 auto;
+    background: var(--color-fondo);
+    display: flex;
+    flex-direction: column;
+}
+
+.contenido {
+    flex: 1;
+    padding: 24px 20px;
+    animation: aparecer 0.35s ease;
+}
+
+/* =====================================
+   HEADER
+===================================== */
+
+.header {
+    background: var(--color-primario);
+    color: white;
+    padding: 20px;
+}
+
+.header-contenido {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--color-acento);
+    color: var(--color-primario);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.header-titulo {
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.header-subtitulo {
+    margin-top: 3px;
+    font-size: 12px;
+    color: #c4c7d4;
+}
+
+/* =====================================
+   TÍTULOS
+===================================== */
+
+.pagina-titulo {
+    font-size: 25px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+.pagina-descripcion {
+    font-size: 14px;
+    color: var(--color-texto-secundario);
+    line-height: 1.5;
+    margin-bottom: 25px;
+}
+
+/* =====================================
+   TARJETAS
+===================================== */
+
+.tarjeta {
+    background: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-grande);
+    padding: 22px;
+    box-shadow: var(--sombra);
+}
+
+.tarjeta-titulo {
+    font-size: 17px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+/* =====================================
+   FORMULARIOS
+===================================== */
+
+.form-grupo {
+    margin-bottom: 19px;
+}
+
+.form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.form-control {
+    width: 100%;
+    height: 48px;
+    padding: 0 13px;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    background: #ffffff;
+    color: var(--color-texto);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-control:focus {
+    border-color: var(--color-primario);
+    box-shadow: 0 0 0 3px rgba(37, 43, 72, 0.08);
+}
+
+/* =====================================
+   BOTONES
+===================================== */
+
+.botones {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.btn {
+    min-height: 47px;
+    padding: 12px 18px;
+    border: none;
+    border-radius: var(--radio);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s;
+}
+
+.btn:active {
+    transform: scale(0.97);
+}
+
+.btn-primario {
+    background: var(--color-primario);
+    color: white;
+}
+
+.btn-primario:hover {
+    background: var(--color-primario-hover);
+}
+
+.btn-secundario {
+    background: #f0f1f6;
+    color: var(--color-texto);
+}
+
+/* =====================================
+   FOOTER
+===================================== */
+
+.footer {
+    padding: 20px;
+    text-align: center;
+    border-top: 1px solid var(--color-borde);
+    color: var(--color-texto-secundario);
+    font-size: 12px;
+}
+
+/* =====================================
+   ANIMACIONES
+===================================== */
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* MENSAJES */
+
+.mensaje {
+    padding: 13px;
+    border-radius: var(--radio);
+    font-size: 13px;
+    margin-bottom: 15px;
+    animation: aparecer .3s ease;
+}
+
+.mensaje-exito {
+    background: #e5f7eb;
+    color: #287a43;
+}
+
+.mensaje-error {
+    background: #fdeaea;
+    color: var(--color-error);
+}
+
+/* LISTA DE USUARIOS */
+
+.boton-nuevo {
+    margin-bottom: 20px;
+}
+
+.lista-usuarios {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.usuario-item {
+    padding: 18px;
+}
+
+.usuario-informacion h2 {
+    font-size: 16px;
+    margin-bottom: 5px;
+}
+
+.usuario-informacion p {
+    font-size: 13px;
+    color: var(--color-texto-secundario);
+    margin-bottom: 12px;
+}
+
+.usuario-rol {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #f0f1f6;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.usuario-acciones {
+    display: flex;
+    gap: 9px;
+    margin-top: 17px;
+}
+
+.usuario-acciones .btn {
+    flex: 1;
+    min-height: 40px;
+    font-size: 12px;
+}
+
+.btn-eliminar {
+    background: #fdeaea;
+    color: var(--color-error);
+}
+
+.estado-vacio {
+    text-align: center;
+    color: var(--color-texto-secundario);
+    font-size: 14px;
+}
+
+
+
+
+
+/* =====================================
+   NAVEGACION PRINCIPAL
+===================================== */
+
+.header {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.header-navegacion {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-borde);
+}
+
+.header-navegacion a {
+    display: inline-block;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: var(--color-superficie);
+    color: var(--color-texto);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+
+.header-navegacion a:hover {
+    background: var(--color-primario);
+    color: white;
+}

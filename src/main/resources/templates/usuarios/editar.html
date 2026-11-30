@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar usuario - CineAndes</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<div class="app">
+
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <main class="contenido">
+
+        <h1 class="pagina-titulo">Editar usuario</h1>
+
+        <p class="pagina-descripcion">
+            Modifica la información del usuario.
+        </p>
+
+        <section class="tarjeta">
+
+            <div th:if="${error}"
+                 class="mensaje mensaje-error"
+                 th:text="${error}">
+            </div>
+
+            <form th:action="@{/usuarios/editar/{id}(id=${usuario.id})}"
+                  th:object="${usuario}"
+                  method="post">
+
+                <div class="form-grupo">
+                    <label class="form-label" for="nombre">
+                        Nombre completo
+                    </label>
+
+                    <input class="form-control"
+                           type="text"
+                           id="nombre"
+                           th:field="*{nombre}">
+                </div>
+
+                <div class="form-grupo">
+                    <label class="form-label" for="username">
+                        Nombre de usuario
+                    </label>
+
+                    <input class="form-control"
+                           type="text"
+                           id="username"
+                           th:field="*{username}">
+                </div>
+
+                <div class="form-grupo">
+                    <label class="form-label" for="contrasena">
+                        Contraseña
+                    </label>
+
+                    <input class="form-control"
+                           type="password"
+                           id="contrasena"
+                           th:field="*{contrasena}">
+                </div>
+
+                <div class="form-grupo">
+                    <label class="form-label" for="rol">
+                        Rol
+                    </label>
+
+                    <select class="form-control"
+                            id="rol"
+                            th:field="*{rol}">
+
+                        <option value="ADMINISTRADOR">
+                            Administrador
+                        </option>
+
+                        <option value="USUARIO">
+                            Usuario
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="botones">
+
+                    <button type="submit" class="btn btn-primario">
+                        Guardar cambios
+                    </button>
+
+                    <a th:href="@{/usuarios}"
+                       class="btn btn-secundario">
+                        Cancelar
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</div>
+
+</body>
+</html>

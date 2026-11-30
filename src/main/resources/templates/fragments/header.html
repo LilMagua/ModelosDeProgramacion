@@ -1,0 +1,42 @@
+
+<header class="header" th:fragment="header">
+
+    <div class="header-contenido">
+
+        <div class="logo">
+            C
+        </div>
+
+        <div>
+            <div class="header-titulo">
+                CineAndes
+            </div>
+
+            <div class="header-subtitulo">
+                Tu experiencia comienza aquí
+            </div>
+        </div>
+
+    </div>
+
+    <nav class="header-navegacion">
+
+        <a th:href="@{/usuarios}">
+            Usuarios
+        </a>
+
+        <a th:href="@{/usuarios/crear}">
+            Crear usuario
+        </a>
+
+        <a th:href="@{/funciones}">
+            Funciones
+        </a>
+
+        <a th:href="@{/funciones/crear}">
+            Crear función
+        </a>
+
+    </nav>
+
+</header>

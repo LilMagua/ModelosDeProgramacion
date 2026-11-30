@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Crear función | CineAndes</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- HEADER -->
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <!-- CONTENIDO -->
+    <main class="contenido">
+
+        <h1 class="pagina-titulo">
+            Crear función
+        </h1>
+
+        <p class="pagina-descripcion">
+            Registra una nueva función cinematográfica.
+        </p>
+
+        <!-- MENSAJE DE ERROR -->
+        <div th:if="${error}"
+             class="mensaje mensaje-error"
+             th:text="${error}">
+        </div>
+
+        <section class="tarjeta">
+
+            <h2 class="tarjeta-titulo">
+                Información de la función
+            </h2>
+
+            <form th:action="@{/funciones}"
+                  th:object="${funcion}"
+                  method="post">
+
+                <!-- PELÍCULA -->
+                <div class="form-grupo">
+
+                    <label class="form-label">
+                        Película
+                    </label>
+
+                    <select th:field="*{pelicula.id}"
+                            class="form-control"
+                            required>
+
+                        <option value="">
+                            Selecciona una película
+                        </option>
+
+                        <option th:each="pelicula : ${peliculas}"
+                                th:value="${pelicula.id}"
+                                th:text="${pelicula.titulo}">
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <!-- SALA -->
+                <div class="form-grupo">
+
+                    <label class="form-label">
+                        Sala
+                    </label>
+
+                    <select th:field="*{sala.id}"
+                            class="form-control"
+                            required>
+
+                        <option value="">
+                            Selecciona una sala
+                        </option>
+
+                        <option th:each="sala : ${salas}"
+                                th:value="${sala.id}"
+                                th:text="${sala.nombre + ' - ' + sala.tipoSala.nombre}">
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <!-- FECHA Y HORA -->
+                <div class="form-grupo">
+
+                    <label class="form-label">
+                        Fecha y hora
+                    </label>
+
+                    <input type="datetime-local"
+                           th:field="*{fechaHora}"
+                           class="form-control"
+                           required>
+
+                </div>
+
+                <!-- PRECIO -->
+                <div class="form-grupo">
+
+                    <label class="form-label">
+                        Precio base
+                    </label>
+
+                    <input type="number"
+                           th:field="*{precioBase}"
+                           class="form-control"
+                           min="1"
+                           step="0.01"
+                           placeholder="Ej. 15000"
+                           required>
+
+                </div>
+
+                <!-- ESTADO -->
+                <div class="form-grupo">
+
+                    <label class="form-label">
+                        Estado
+                    </label>
+
+                    <select th:field="*{estado}"
+                            class="form-control"
+                            required>
+
+                        <option value="PROGRAMADA">
+                            Programada
+                        </option>
+
+                        <option value="CANCELADA">
+                            Cancelada
+                        </option>
+
+                        <option value="FINALIZADA">
+                            Finalizada
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <!-- BOTONES -->
+                <div class="botones">
+
+                    <button type="submit"
+                            class="btn btn-primario">
+                        Guardar función
+                    </button>
+
+                    <a th:href="@{/funciones}"
+                       class="btn btn-secundario">
+                        Cancelar
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</div>
+
+</body>
+</html>

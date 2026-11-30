@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Usuarios | CineAndes</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+
+<div class="app">
+
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <main class="contenido">
+
+        <h1 class="pagina-titulo">Usuarios</h1>
+
+        <p class="pagina-descripcion">
+            Administra los usuarios registrados en CineAndes.
+        </p>
+
+        <!-- Mensajes -->
+        <div th:if="${mensaje}" class="mensaje mensaje-exito"
+             th:text="${mensaje}">
+        </div>
+
+        <div th:if="${error}" class="mensaje mensaje-error"
+             th:text="${error}">
+        </div>
+
+        <!-- Botón para crear -->
+        <a th:href="@{/usuarios/crear}" class="btn btn-primario boton-nuevo">
+            + Crear usuario
+        </a>
+
+        <!-- Lista de usuarios -->
+        <section class="lista-usuarios">
+
+            <div th:if="${#lists.isEmpty(usuarios)}" class="tarjeta estado-vacio">
+                <p>Todavía no hay usuarios registrados.</p>
+            </div>
+
+            <article class="tarjeta usuario-item"
+                     th:each="usuario : ${usuarios}">
+
+                <div class="usuario-informacion">
+
+                    <h2 th:text="${usuario.nombre}">Nombre del usuario</h2>
+
+                    <p th:text="${'@' + usuario.username}">@usuario</p>
+
+                    <span class="usuario-rol"
+                          th:text="${usuario.rol}">
+                        USUARIO
+                    </span>
+
+                </div>
+
+                <div class="usuario-acciones">
+
+                    <a th:href="@{/usuarios/editar/{id}(id=${usuario.id})}"
+                       class="btn btn-secundario">
+                        Editar
+                    </a>
+
+                    <form th:action="@{/usuarios/eliminar/{id}(id=${usuario.id})}"
+                          method="post">
+
+                        <button type="submit" class="btn btn-eliminar">
+                            Eliminar
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </article>
+
+        </section>
+
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</div>
+
+</body>
+</html>

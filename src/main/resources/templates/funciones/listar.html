@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Funciones | CineAndes</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- HEADER -->
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <!-- CONTENIDO -->
+    <main class="contenido">
+
+        <h1 class="pagina-titulo">
+            Funciones
+        </h1>
+
+        <p class="pagina-descripcion">
+            Administración de las funciones programadas en CineAndes.
+        </p>
+
+        <!-- MENSAJES -->
+        <div th:if="${mensaje}"
+             class="mensaje mensaje-exito"
+             th:text="${mensaje}">
+        </div>
+
+        <div th:if="${error}"
+             class="mensaje mensaje-error"
+             th:text="${error}">
+        </div>
+
+        <!-- BOTÓN CREAR -->
+        <a th:href="@{/funciones/crear}"
+           class="btn btn-primario boton-nuevo">
+            Crear función
+        </a>
+
+        <!-- LISTADO -->
+        <div class="lista-funciones">
+
+            <article class="tarjeta funcion-item"
+                     th:each="funcion : ${funciones}">
+
+                <div class="funcion-informacion">
+
+                    <h2 th:text="${funcion.pelicula.titulo}">
+                        Película
+                    </h2>
+
+                    <p>
+                        Sala:
+                        <strong th:text="${funcion.sala.nombre}"></strong>
+                    </p>
+
+                    <p>
+                        Tipo de sala:
+                        <strong th:text="${funcion.sala.tipoSala.nombre}"></strong>
+                    </p>
+
+                    <p>
+                        Fecha:
+                        <strong th:text="${#temporals.format(funcion.fechaHora, 'dd/MM/yyyy')}"></strong>
+                    </p>
+
+                    <p>
+                        Hora:
+                        <strong th:text="${#temporals.format(funcion.fechaHora, 'HH:mm')}"></strong>
+                    </p>
+
+                    <p>
+                        Precio:
+                        <strong th:text="${'$ ' + #numbers.formatDecimal(funcion.precioBase, 1, 2)}"></strong>
+                    </p>
+
+                    <span class="funcion-estado"
+                          th:text="${funcion.estado}">
+                    </span>
+
+                </div>
+
+                <!-- ACCIONES -->
+                <div class="funcion-acciones">
+
+                    <a th:href="@{/funciones/editar/{id}(id=${funcion.id})}"
+                       class="btn btn-secundario">
+                        Editar
+                    </a>
+
+                    <form th:action="@{/funciones/eliminar/{id}(id=${funcion.id})}"
+                          method="post">
+
+                        <button type="submit"
+                                class="btn btn-eliminar"
+                                onclick="return confirm('¿Estás seguro de eliminar esta función?')">
+                            Eliminar
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </article>
+
+            <!-- LISTADO VACÍO -->
+            <div th:if="${#lists.isEmpty(funciones)}"
+                 class="tarjeta estado-vacio">
+
+                No hay funciones registradas.
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</div>
+
+</body>
+</html>
