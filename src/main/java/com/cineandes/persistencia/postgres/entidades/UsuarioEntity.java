@@ -1,7 +1,7 @@
-// representa la tabla usuarios en PostgreSQL.
 
 package com.cineandes.persistencia.postgres.entidades;
 
+import com.cineandes.dominio.compras.TipoCliente;
 import com.cineandes.dominio.usuarios.Rol;
 import jakarta.persistence.*;
 
@@ -26,18 +26,27 @@ public class UsuarioEntity {
     @Column(name = "rol", nullable = false, length = 30)
     private Rol rol;
 
-    // Constructor vacío requerido por JPA
+    @Column(name = "edad")
+    private Integer edad;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo_cliente", length = 20)
+    private TipoCliente tipoCliente;
+
     public UsuarioEntity() {
     }
 
-    // Constructor con todos los atributos
     public UsuarioEntity(Long id, String nombre, String username,
-                         String contrasena, Rol rol) {
+                         String contrasena, Rol rol,
+                         Integer edad, TipoCliente tipoCliente) {
+
         this.id = id;
         this.nombre = nombre;
         this.username = username;
         this.contrasena = contrasena;
         this.rol = rol;
+        this.edad = edad;
+        this.tipoCliente = tipoCliente;
     }
 
     public Long getId() {
@@ -78,5 +87,21 @@ public class UsuarioEntity {
 
     public void setRol(Rol rol) {
         this.rol = rol;
+    }
+
+    public Integer getEdad() {
+        return edad;
+    }
+
+    public void setEdad(Integer edad) {
+        this.edad = edad;
+    }
+
+    public TipoCliente getTipoCliente() {
+        return tipoCliente;
+    }
+
+    public void setTipoCliente(TipoCliente tipoCliente) {
+        this.tipoCliente = tipoCliente;
     }
 }

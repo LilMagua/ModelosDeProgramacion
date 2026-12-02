@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Detalle de compra | CineAndes</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+</head>
+
+<body>
+
+<div class="app">
+
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <main class="contenido">
+
+        <h1 class="pagina-titulo">
+            Detalle de compra
+        </h1>
+
+        <p class="pagina-descripcion">
+            Información de la compra registrada.
+        </p>
+
+        <section class="tarjeta">
+
+            <h2 class="tarjeta-titulo">
+                Información general
+            </h2>
+
+            <p>
+                Compra:
+                <strong th:text="${compra.id}"></strong>
+            </p>
+
+            <p>
+                Cliente:
+                <strong th:text="${compra.cliente.nombre}"></strong>
+            </p>
+
+            <p>
+                Película:
+                <strong th:text="${compra.funcion.pelicula.titulo}"></strong>
+            </p>
+
+            <p>
+                Sala:
+                <strong th:text="${compra.funcion.sala.nombre}"></strong>
+            </p>
+
+            <p>
+                Fecha:
+                <strong th:text="${#temporals.format(compra.funcion.fechaHora, 'dd/MM/yyyy HH:mm')}"></strong>
+            </p>
+
+            <p>
+                Estado:
+                <strong th:text="${compra.estado}"></strong>
+            </p>
+
+            <p>
+                Tipo de cliente:
+                <strong th:text="${compra.tipoCliente}"></strong>
+            </p>
+
+            <h2 class="tarjeta-titulo">
+                Entradas
+            </h2>
+
+            <div th:each="entrada : ${compra.entradas}">
+
+                <p>
+                    Asiento:
+                    <strong th:text="${entrada.codigoAsiento}"></strong>
+                </p>
+
+                <p>
+                    Precio:
+                    <strong th:text="${'$ ' + #numbers.formatDecimal(entrada.precio, 1, 2)}"></strong>
+                </p>
+
+            </div>
+
+            <h2 class="tarjeta-titulo">
+                Productos y combos
+            </h2>
+
+            <div th:each="detalle : ${compra.detalles}">
+
+                <p>
+                    Producto:
+                    <strong th:text="${detalle.descripcion}"></strong>
+                </p>
+
+                <p>
+                    Cantidad:
+                    <strong th:text="${detalle.cantidad}"></strong>
+                </p>
+
+                <p>
+                    Precio unitario:
+                    <strong th:text="${'$ ' + #numbers.formatDecimal(detalle.precioUnitario, 1, 2)}"></strong>
+                </p>
+
+                <p>
+                    Subtotal:
+                    <strong th:text="${'$ ' + #numbers.formatDecimal(detalle.subtotal, 1, 2)}"></strong>
+                </p>
+
+                <hr>
+
+            </div>
+
+            <h2>
+                Total:
+                <span th:text="${'$ ' + #numbers.formatDecimal(compra.total, 1, 2)}"></span>
+            </h2>
+
+            <div class="botones">
+
+                <a th:href="@{/compras}"
+                   class="btn btn-secundario">
+                    Volver a compras
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</div>
+
+</body>
+</html>

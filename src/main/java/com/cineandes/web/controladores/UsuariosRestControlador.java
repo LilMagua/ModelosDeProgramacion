@@ -12,11 +12,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-
 // Este controlador atiende peticiones de API REST.
 @RestController
-
-// Todas las rutas comenzarán por /api/usuarios.
 @RequestMapping("/api/usuarios")
 public class UsuariosRestControlador {
 
@@ -134,7 +131,9 @@ public class UsuariosRestControlador {
                 datos.getNombre(),
                 datos.getUsername(),
                 datos.getContrasena(),
-                datos.getRol()
+                datos.getRol(),
+                datos.getEdad(),
+                datos.getTipoCliente()
         );
     }
 }

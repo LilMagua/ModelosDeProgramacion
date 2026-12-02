@@ -26,12 +26,6 @@ public class CompraEntity {
     @Column(nullable = false, length = 20)
     private String estado;
 
-    @Column(name = "tipo_cliente", nullable = false, length = 20)
-    private String tipoCliente;
-
-    @Column(name = "edad_cliente", nullable = false)
-    private Integer edadCliente;
-
     @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion;
 
@@ -71,22 +65,6 @@ public class CompraEntity {
 
     public void setEstado(String estado) {
         this.estado = estado;
-    }
-
-    public String getTipoCliente() {
-        return tipoCliente;
-    }
-
-    public void setTipoCliente(String tipoCliente) {
-        this.tipoCliente = tipoCliente;
-    }
-
-    public Integer getEdadCliente() {
-        return edadCliente;
-    }
-
-    public void setEdadCliente(Integer edadCliente) {
-        this.edadCliente = edadCliente;
     }
 
     public LocalDateTime getFechaCreacion() {

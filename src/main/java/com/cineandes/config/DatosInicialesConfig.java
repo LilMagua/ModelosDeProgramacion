@@ -10,6 +10,7 @@ import com.cineandes.dominio.salas.fabricas.TipoSalaVIPFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 
 
 /* 
@@ -22,6 +23,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class DatosInicialesConfig {
 
+    @Order(1)
     @Bean
     public CommandLineRunner inicializarTiposSala(
             TipoSalaRepositorio tipoSalaRepositorio

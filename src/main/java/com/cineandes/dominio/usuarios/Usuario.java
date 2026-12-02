@@ -1,6 +1,7 @@
-// 	Es el molde de un usuario. Define sus datos: nombre, username, contraseña, ID y rol.
 
 package com.cineandes.dominio.usuarios;
+
+import com.cineandes.dominio.compras.TipoCliente;
 
 public class Usuario {
 
@@ -9,67 +10,78 @@ public class Usuario {
     private String username;
     private String contrasena;
     private Rol rol;
+    private Integer edad;
+    private TipoCliente tipoCliente;
 
-    // Constructor vacío
     public Usuario() {
     }
 
-    // Constructor con todos los atributos
-    public Usuario(Long id, String nombre, String username,String contrasena, Rol rol) {
+    public Usuario(Long id, String nombre, String username,
+                   String contrasena, Rol rol,
+                   Integer edad, TipoCliente tipoCliente) {
+
         this.id = id;
         this.nombre = nombre;
         this.username = username;
         this.contrasena = contrasena;
         this.rol = rol;
+        this.edad = edad;
+        this.tipoCliente = tipoCliente;
     }
 
-    // Obtener el ID
     public Long getId() {
         return id;
     }
 
-    // Modificar el ID
     public void setId(Long id) {
         this.id = id;
     }
 
-    // Obtener el nombre
     public String getNombre() {
         return nombre;
     }
 
-    // Modificar el nombre
     public void setNombre(String nombre) {
         this.nombre = nombre;
     }
 
-    // Obtener el username
     public String getUsername() {
         return username;
     }
 
-    // Modificar el username
     public void setUsername(String username) {
         this.username = username;
     }
 
-    // Obtener la contraseña
     public String getContrasena() {
         return contrasena;
     }
 
-    // Modificar la contraseña
     public void setContrasena(String contrasena) {
         this.contrasena = contrasena;
     }
 
-    // Obtener el rol
     public Rol getRol() {
         return rol;
     }
 
-    // Modificar el rol
     public void setRol(Rol rol) {
         this.rol = rol;
+    }
+
+    public Integer getEdad() {
+        return edad;
+    }
+
+    public void setEdad(Integer edad) {
+        this.edad = edad;
+    }
+
+    public TipoCliente getTipoCliente() {
+        return tipoCliente;
+    }
+
+    public void setTipoCliente(TipoCliente tipoCliente) {
+        this.tipoCliente = tipoCliente;
     }
 }

@@ -11,7 +11,9 @@ public class ValidadorEdad extends ValidadorCompraBase {
     @Override
     public void validar(Compra compra) {
 
-        if (compra.getEdadCliente() == null || compra.getEdadCliente() < 0) {
+        Integer edadCliente = compra.getCliente().getEdad();
+
+        if (edadCliente == null || edadCliente < 0) {
             throw new IllegalArgumentException(
                     "La edad del cliente debe ser válida."
             );
@@ -46,7 +48,7 @@ public class ValidadorEdad extends ValidadorCompraBase {
                 );
         }
 
-        if (compra.getEdadCliente() < edadMinima) {
+        if (edadCliente < edadMinima) {
             throw new IllegalArgumentException(
                     "El cliente no cumple la edad mínima de "
                             + edadMinima + " años para esta película."

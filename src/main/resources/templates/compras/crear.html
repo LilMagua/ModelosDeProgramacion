@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear compra | CineAndes</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<div class="app">
+
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <main class="contenido">
+
+        <h1 class="pagina-titulo">Registrar compra</h1>
+
+        <p class="pagina-descripcion">
+            Registra una compra de entradas y productos de confitería.
+        </p>
+
+        <div th:if="${error}"
+             class="mensaje mensaje-error"
+             th:text="${error}">
+        </div>
+
+        <section class="tarjeta">
+
+            <h2 class="tarjeta-titulo">Información de la compra</h2>
+
+            <form th:action="@{/compras}" method="post">
+
+                <h3>Información del cliente</h3>
+
+                <div class="form-grupo">
+                    <label class="form-label">Cliente</label>
+
+                    <select name="clienteId" class="form-control" required>
+                        <option value="">Selecciona un cliente</option>
+
+                        <option th:each="usuario : ${usuarios}"
+                                th:value="${usuario.id}"
+                                th:text="${usuario.nombre}">
+                        </option>
+                    </select>
+                </div>
+
+                <h3>Información de la función</h3>
+
+                <div class="form-grupo">
+                    <label class="form-label">Función</label>
+
+                    <select name="funcionId" class="form-control" required>
+                        <option value="">Selecciona una función</option>
+
+                        <option th:each="funcion : ${funciones}"
+                                th:value="${funcion.id}"
+                                th:text="${funcion.pelicula.titulo + ' - ' + funcion.fechaHora}">
+                        </option>
+                    </select>
+                </div>
+
+                <h3>Entradas</h3>
+
+                <div id="entradas">
+
+                    <div class="form-grupo">
+
+                        <label class="form-label">Asiento</label>
+
+                        <input type="text"
+                               name="asientos"
+                               class="form-control"
+                               required>
+
+                    </div>
+
+                </div>
+
+                <button type="button"
+                        class="btn btn-secundario"
+                        onclick="agregarEntrada()">
+                    Agregar otro asiento
+                </button>
+
+                <h3>Productos y combos</h3>
+
+                <div id="productos">
+
+                    <div class="form-grupo">
+
+                        <label class="form-label">Producto</label>
+
+                        <select name="productosIds" class="form-control">
+                            <option value="">Vacío</option>
+
+                            <option th:each="producto : ${productosCatalogo}"
+                                    th:value="${producto.id}"
+                                    th:text="${producto.nombre + ' - $' + producto.precio}">
+                            </option>
+                        </select>
+
+                        <label class="form-label">Combo o adicional</label>
+
+                        <select name="combosIds" class="form-control">
+                            <option value="">Vacío</option>
+
+                            <option th:each="producto : ${productosCatalogo}"
+                                    th:value="${producto.id}"
+                                    th:text="${producto.nombre + ' - $' + producto.precio}">
+                            </option>
+                        </select>
+
+                        <label class="form-label">Cantidad</label>
+
+                        <input type="number"
+                               name="cantidades"
+                               class="form-control"
+                               min="1"
+                               value="1">
+
+                    </div>
+
+                </div>
+
+                <button type="button"
+                        class="btn btn-secundario"
+                        onclick="agregarProducto()">
+                    Agregar otro producto o combo
+                </button>
+
+                <div class="botones">
+
+                    <button type="submit" class="btn btn-primario">
+                        Registrar compra
+                    </button>
+
+                    <a th:href="@{/compras}" class="btn btn-secundario">
+                        Cancelar
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</div>
+
+<script>
+
+    function agregarEntrada() {
+
+        const contenedor = document.getElementById("entradas");
+        const nuevaEntrada = document.createElement("div");
+
+        nuevaEntrada.className = "form-grupo";
+
+        nuevaEntrada.innerHTML = `
+            <hr>
+
+            <label class="form-label">Asiento</label>
+            <input type="text"
+                   name="asientos"
+                   class="form-control"
+                   required>
+        `;
+
+        contenedor.appendChild(nuevaEntrada);
+    }
+
+    function agregarProducto() {
+
+        const contenedor = document.getElementById("productos");
+        const nuevoProducto = document.createElement("div");
+
+        nuevoProducto.className = "form-grupo";
+
+        nuevoProducto.innerHTML = `
+            <hr>
+
+            <label class="form-label">Producto</label>
+            <select name="productosIds" class="form-control">
+                <option value="">Vacío</option>
+                ${obtenerOpcionesProductos()}
+            </select>
+
+            <label class="form-label">Combo o adicional</label>
+            <select name="combosIds" class="form-control">
+                <option value="">Vacío</option>
+                ${obtenerOpcionesProductos()}
+            </select>
+
+            <label class="form-label">Cantidad</label>
+            <input type="number"
+                   name="cantidades"
+                   class="form-control"
+                   min="1"
+                   value="1">
+        `;
+
+        contenedor.appendChild(nuevoProducto);
+    }
+
+    function obtenerOpcionesProductos() {
+
+        return Array.from(
+            document.querySelectorAll(
+                '#productos select[name="productosIds"] option'
+            )
+        )
+        .filter(opcion => opcion.value !== "")
+        .map(opcion =>
+            `<option value="${opcion.value}">${opcion.textContent}</option>`
+        )
+        .join("");
+    }
+
+</script>
+
+</body>
+</html>

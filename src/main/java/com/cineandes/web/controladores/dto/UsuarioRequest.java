@@ -1,6 +1,7 @@
 
 package com.cineandes.web.dto;
 
+import com.cineandes.dominio.compras.TipoCliente;
 import com.cineandes.dominio.usuarios.Rol;
 
 // Representa los datos que recibimos desde la API.
@@ -10,6 +11,8 @@ public class UsuarioRequest {
     private String username;
     private String contrasena;
     private Rol rol;
+    private Integer edad;
+    private TipoCliente tipoCliente;
 
     public UsuarioRequest() {
     }
@@ -44,5 +47,21 @@ public class UsuarioRequest {
 
     public void setRol(Rol rol) {
         this.rol = rol;
+    }
+
+    public Integer getEdad() {
+        return edad;
+    }
+
+    public void setEdad(Integer edad) {
+        this.edad = edad;
+    }
+
+    public TipoCliente getTipoCliente() {
+        return tipoCliente;
+    }
+
+    public void setTipoCliente(TipoCliente tipoCliente) {
+        this.tipoCliente = tipoCliente;
     }
 }

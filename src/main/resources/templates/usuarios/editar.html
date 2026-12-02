@@ -77,12 +77,37 @@
                             id="rol"
                             th:field="*{rol}">
 
-                        <option value="ADMINISTRADOR">
-                            Administrador
-                        </option>
+                        <option value="ADMINISTRADOR">Administrador</option>
+                        <option value="USUARIO">Usuario</option>
 
-                        <option value="USUARIO">
-                            Usuario
+                    </select>
+                </div>
+
+                <div class="form-grupo">
+                    <label class="form-label" for="edad">
+                        Edad
+                    </label>
+
+                    <input class="form-control"
+                           type="number"
+                           id="edad"
+                           th:field="*{edad}">
+                </div>
+
+                <div class="form-grupo">
+                    <label class="form-label" for="tipoCliente">
+                        Tipo de cliente
+                    </label>
+
+                    <select class="form-control"
+                            id="tipoCliente"
+                            th:field="*{tipoCliente}">
+
+                        <option value="">Selecciona un tipo</option>
+
+                        <option th:each="tipo : ${tiposCliente}"
+                                th:value="${tipo}"
+                                th:text="${tipo}">
                         </option>
 
                     </select>

@@ -18,10 +18,8 @@ public class Compra {
     private List<Entrada> entradas;
     private List<DetalleCompra> detalles;
     private EstadoCompra estado;
-    private TipoCliente tipoCliente;
     private LocalDateTime fechaCreacion;
     private BigDecimal total;
-    private Integer edadCliente;
 
     public Compra() {
         this.entradas = new ArrayList<>();
@@ -30,9 +28,8 @@ public class Compra {
 
     public Compra(Long id, Usuario cliente, Funcion funcion,
                   List<Entrada> entradas, List<DetalleCompra> detalles,
-                  EstadoCompra estado, TipoCliente tipoCliente,
-                  LocalDateTime fechaCreacion, BigDecimal total,
-                  Integer edadCliente) {
+                  EstadoCompra estado, LocalDateTime fechaCreacion,
+                  BigDecimal total) {
 
         this.id = id;
         this.cliente = cliente;
@@ -40,10 +37,8 @@ public class Compra {
         this.entradas = entradas;
         this.detalles = detalles;
         this.estado = estado;
-        this.tipoCliente = tipoCliente;
         this.fechaCreacion = fechaCreacion;
         this.total = total;
-        this.edadCliente = edadCliente;
     }
 
     // Calcula el total sumando las entradas y los productos de confitería.
@@ -113,14 +108,6 @@ public class Compra {
         this.estado = estado;
     }
 
-    public TipoCliente getTipoCliente() {
-        return tipoCliente;
-    }
-
-    public void setTipoCliente(TipoCliente tipoCliente) {
-        this.tipoCliente = tipoCliente;
-    }
-
     public LocalDateTime getFechaCreacion() {
         return fechaCreacion;
     }
@@ -135,13 +122,5 @@ public class Compra {
 
     public void setTotal(BigDecimal total) {
         this.total = total;
-    }
-
-    public Integer getEdadCliente() {
-        return edadCliente;
-    }
-
-    public void setEdadCliente(Integer edadCliente) {
-        this.edadCliente = edadCliente;
     }
 }

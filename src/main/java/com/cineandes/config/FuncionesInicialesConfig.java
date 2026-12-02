@@ -11,6 +11,7 @@ import com.cineandes.dominio.salas.Sala;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -20,6 +21,7 @@ import java.time.LocalDateTime;
 @Configuration
 public class FuncionesInicialesConfig {
 
+    @Order(4)        
     @Bean
     public CommandLineRunner inicializarFunciones(
             FuncionRepositorio funcionRepositorio,

@@ -9,11 +9,13 @@ import com.cineandes.dominio.salas.TipoSala;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 
 @Configuration
 public class SalasInicialesConfig {
 
     @Bean
+    @Order(2)
     public CommandLineRunner inicializarSalas(
             SalaRepositorio salaRepositorio,
             TipoSalaRepositorio tipoSalaRepositorio
@@ -21,12 +23,10 @@ public class SalasInicialesConfig {
 
         return args -> {
 
-            // Evitamos duplicar las salas al reiniciar la aplicación.
             if (!salaRepositorio.listarTodas().isEmpty()) {
                 return;
             }
 
-            // Recuperamos los tipos de sala que ya existen en PostgreSQL.
             TipoSala tipo2D = tipoSalaRepositorio.listarTodos()
                     .stream()
                     .filter(tipo -> tipo.getNombre().equals("2D"))
@@ -45,38 +45,18 @@ public class SalasInicialesConfig {
                     .findFirst()
                     .orElseThrow();
 
-            // Creamos las salas físicas.
             Sala sala1 = new Sala(
-                    null,
-                    "Sala 1",
-                    100,
-                    10,
-                    10,
-                    tipo2D,
-                    true
+                    null, "Sala 1", 100, 10, 10, tipo2D, true
             );
 
             Sala sala2 = new Sala(
-                    null,
-                    "Sala 2",
-                    80,
-                    8,
-                    10,
-                    tipo3D,
-                    true
+                    null, "Sala 2", 80, 8, 10, tipo3D, true
             );
 
             Sala salaVIP = new Sala(
-                    null,
-                    "Sala VIP",
-                    30,
-                    5,
-                    6,
-                    tipoVIP,
-                    true
+                    null, "Sala VIP", 30, 5, 6, tipoVIP, true
             );
 
-            // Guardamos las salas en PostgreSQL.
             salaRepositorio.guardar(sala1);
             salaRepositorio.guardar(sala2);
             salaRepositorio.guardar(salaVIP);

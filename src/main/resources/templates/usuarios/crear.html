@@ -3,27 +3,18 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Crear usuario | CineAndes</title>
-
     <link rel="stylesheet" th:href="@{/css/estilos.css}">
-
 </head>
 
 <body>
 
 <div class="app">
 
-    <!-- HEADER REUTILIZABLE -->
     <header th:replace="~{fragments/header :: header}"></header>
 
-
-    <!-- CONTENIDO -->
     <main class="contenido">
 
         <h1 class="pagina-titulo">
@@ -33,7 +24,6 @@
         <p class="pagina-descripcion">
             Registra una nueva cuenta para acceder a CineAndes.
         </p>
-
 
         <section class="tarjeta">
 
@@ -46,78 +36,63 @@
                   method="post">
 
                 <div class="form-grupo">
-
-                    <label class="form-label">
-                        Nombre completo
-                    </label>
-
+                    <label class="form-label">Nombre completo</label>
                     <input type="text"
                            th:field="*{nombre}"
                            class="form-control"
                            placeholder="Ej. Juan Pérez">
-
                 </div>
 
-
                 <div class="form-grupo">
-
-                    <label class="form-label">
-                        Nombre de usuario
-                    </label>
-
+                    <label class="form-label">Nombre de usuario</label>
                     <input type="text"
                            th:field="*{username}"
                            class="form-control"
                            placeholder="Ej. juanperez">
-
                 </div>
 
-
                 <div class="form-grupo">
-
-                    <label class="form-label">
-                        Contraseña
-                    </label>
-
+                    <label class="form-label">Contraseña</label>
                     <input type="password"
                            th:field="*{contrasena}"
                            class="form-control"
                            placeholder="Ingresa una contraseña">
-
                 </div>
-
 
                 <div class="form-grupo">
-
-                    <label class="form-label">
-                        Tipo de usuario
-                    </label>
-
-                    <select th:field="*{rol}"
-                            class="form-control">
-
-                        <option value="ADMINISTRADOR">
-                            Administrador
-                        </option>
-
-                        <option value="USUARIO">
-                            Usuario
-                        </option>
-
+                    <label class="form-label">Tipo de usuario</label>
+                    <select th:field="*{rol}" class="form-control">
+                        <option value="ADMINISTRADOR">Administrador</option>
+                        <option value="USUARIO">Usuario</option>
                     </select>
-
                 </div>
 
+                <div class="form-grupo">
+                    <label class="form-label">Edad</label>
+                    <input type="number"
+                           th:field="*{edad}"
+                           class="form-control"
+                           placeholder="Ej. 23">
+                </div>
+
+                <div class="form-grupo">
+                    <label class="form-label">Tipo de cliente</label>
+                    <select th:field="*{tipoCliente}" class="form-control">
+                        <option value="">Selecciona un tipo</option>
+                        <option th:each="tipo : ${tiposCliente}"
+                                th:value="${tipo}"
+                                th:text="${tipo}">
+                        </option>
+                    </select>
+                </div>
 
                 <div class="botones">
 
-                    <button type="submit"
-                            class="btn btn-primario">
+                    <button type="submit" class="btn btn-primario">
                         Crear cuenta
                     </button>
 
-                    <a th:href="@{/usuarios}"
-                       class="btn btn-secundario">
+                    <a th:href="@{/usuarios}" class="btn btn-secundario">
                         Cancelar
                     </a>
 
@@ -129,8 +104,6 @@
 
     </main>
 
-
-    <!-- FOOTER REUTILIZABLE -->
     <footer th:replace="~{fragments/footer :: footer}"></footer>
 
 </div>

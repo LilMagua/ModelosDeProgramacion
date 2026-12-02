@@ -1,0 +1,6 @@
+
+ALTER TABLE usuarios
+ADD COLUMN edad INTEGER;
+
+ALTER TABLE usuarios
+ADD COLUMN tipo_cliente VARCHAR(20);

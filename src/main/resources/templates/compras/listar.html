@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Compras | CineAndes</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<div class="app">
+
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <main class="contenido">
+
+        <h1 class="pagina-titulo">
+            Compras
+        </h1>
+
+        <p class="pagina-descripcion">
+            Administración de las compras registradas en CineAndes.
+        </p>
+
+        <div th:if="${mensaje}"
+             class="mensaje mensaje-exito"
+             th:text="${mensaje}">
+        </div>
+
+        <div th:if="${error}"
+             class="mensaje mensaje-error"
+             th:text="${error}">
+        </div>
+
+        <a th:href="@{/compras/crear}"
+           class="btn btn-primario boton-nuevo">
+            Crear compra
+        </a>
+
+        <div class="lista-funciones">
+
+            <article class="tarjeta funcion-item"
+                     th:each="compra : ${compras}">
+
+                <div class="funcion-informacion">
+
+                    <h2>
+                        Compra #<span th:text="${compra.id}"></span>
+                    </h2>
+
+                    <p>
+                        Cliente:
+                        <strong th:text="${compra.cliente.nombre}"></strong>
+                    </p>
+
+                    <p>
+                        Película:
+                        <strong th:text="${compra.funcion.pelicula.titulo}"></strong>
+                    </p>
+
+                    <p>
+                        Fecha:
+                        <strong th:text="${#temporals.format(compra.funcion.fechaHora, 'dd/MM/yyyy HH:mm')}"></strong>
+                    </p>
+
+                    <p>
+                        Estado:
+                        <strong th:text="${compra.estado}"></strong>
+                    </p>
+
+                    <p>
+                        Total:
+                        <strong th:text="${'$ ' + #numbers.formatDecimal(compra.total, 1, 2)}"></strong>
+                    </p>
+
+                </div>
+
+                <div class="funcion-acciones">
+
+                    <a th:href="@{/compras/{id}(id=${compra.id})}"
+                       class="btn btn-secundario">
+                        Ver detalle
+                    </a>
+
+                </div>
+
+            </article>
+
+            <div th:if="${#lists.isEmpty(compras)}"
+                 class="tarjeta estado-vacio">
+
+                No hay compras registradas.
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</div>
+
+</body>
+</html>

@@ -45,7 +45,7 @@ public class ValidadorCompra extends ValidadorCompraBase {
             );
         }
 
-        if (compra.getTipoCliente() == null) {
+        if (compra.getCliente().getTipoCliente() == null) {
             throw new IllegalArgumentException(
                     "Debe especificarse el tipo de cliente."
             );

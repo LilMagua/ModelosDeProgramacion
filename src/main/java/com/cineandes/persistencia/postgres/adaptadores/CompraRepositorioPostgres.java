@@ -124,8 +124,6 @@ public class CompraRepositorioPostgres implements CompraRepositorio {
 
         entidad.setId(compra.getId());
         entidad.setEstado(compra.getEstado().name());
-        entidad.setTipoCliente(compra.getTipoCliente().name());
-        entidad.setEdadCliente(compra.getEdadCliente());
         entidad.setFechaCreacion(compra.getFechaCreacion());
         entidad.setTotal(compra.getTotal());
 
@@ -186,10 +184,8 @@ public class CompraRepositorioPostgres implements CompraRepositorio {
                 entradas,
                 detalles,
                 EstadoCompra.valueOf(entidad.getEstado()),
-                TipoCliente.valueOf(entidad.getTipoCliente()),
                 entidad.getFechaCreacion(),
-                entidad.getTotal(),
-                entidad.getEdadCliente()
+                entidad.getTotal()
         );
     }
 }

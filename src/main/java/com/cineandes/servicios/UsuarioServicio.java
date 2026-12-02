@@ -1,4 +1,3 @@
-// Comprueba que las operaciones cumplan las reglas del negocio antes de guardar los datos.
 
 package com.cineandes.servicios;
 
@@ -11,7 +10,6 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
-// Se utiliza para identificar una clase que contiene la lógica de negocio de nuestra aplicación.
 @Service
 public class UsuarioServicio {
 
@@ -73,7 +71,6 @@ public class UsuarioServicio {
             );
         }
 
-        // Evitar que se elimine el último administrador
         if (usuarioActual.getRol() == Rol.ADMINISTRADOR
                 && usuario.getRol() != Rol.ADMINISTRADOR) {
 
@@ -139,6 +136,21 @@ public class UsuarioServicio {
             throw new IllegalArgumentException(
                     "El rol es obligatorio"
             );
+        }
+
+        if (usuario.getRol() == Rol.USUARIO) {
+
+            if (usuario.getEdad() == null || usuario.getEdad() <= 0) {
+                throw new IllegalArgumentException(
+                        "La edad es obligatoria y debe ser mayor que cero"
+                );
+            }
+
+            if (usuario.getTipoCliente() == null) {
+                throw new IllegalArgumentException(
+                        "El tipo de cliente es obligatorio"
+                );
+            }
         }
 
         usuario.setNombre(usuario.getNombre().trim());
