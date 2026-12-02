@@ -211,4 +211,57 @@ public class ComprasControlador {
             return "redirect:/compras/crear";
         }
     }
+        // Confirmar una compra desde el navegador.
+    @PostMapping("/{id}/confirmar")
+    public String confirmar(
+            @PathVariable Long id,
+            RedirectAttributes redirectAttributes
+    ) {
+
+        try {
+
+            compraServicio.confirmar(id);
+
+            redirectAttributes.addFlashAttribute(
+                    "mensaje",
+                    "Compra confirmada correctamente"
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    e.getMessage()
+            );
+        }
+
+        return "redirect:/compras";
+    }
+
+    // Cancelar una compra desde el navegador.
+    @PostMapping("/{id}/cancelar")
+    public String cancelar(
+            @PathVariable Long id,
+            RedirectAttributes redirectAttributes
+    ) {
+
+        try {
+
+            compraServicio.cancelar(id);
+
+            redirectAttributes.addFlashAttribute(
+                    "mensaje",
+                    "Compra cancelada correctamente"
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    e.getMessage()
+            );
+        }
+
+        return "redirect:/compras";
+    }
 }

@@ -385,3 +385,86 @@ select {
     background: var(--color-primario);
     color: white;
 }
+
+
+/* =====================================
+   LISTADO DE COMPRAS
+===================================== */
+
+.compra-tarjeta {
+    margin-bottom: 20px;
+    padding: 26px;
+}
+
+.compra-informacion > p {
+    margin-bottom: 13px;
+    line-height: 1.6;
+}
+
+.compra-confiteria {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid var(--color-borde);
+}
+
+.compra-confiteria h3 {
+    font-size: 15px;
+    margin-bottom: 14px;
+}
+
+.compra-producto {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--color-borde);
+    font-size: 14px;
+}
+
+.compra-vacio {
+    color: var(--color-texto-secundario);
+    font-size: 14px;
+}
+
+.compra-resumen {
+    margin-top: 20px;
+    padding: 15px 18px;
+    background: var(--color-fondo);
+    border-radius: var(--radio);
+}
+
+.compra-resumen p {
+    margin: 5px 0;
+}
+
+.compra-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 12px !important;
+}
+
+
+/* =====================================
+   ACCIONES DE COMPRAS
+===================================== */
+
+.compra-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.compra-acciones form {
+    flex: 1;
+}
+
+.compra-acciones .btn {
+    width: 100%;
+    min-height: 40px;
+    font-size: 13px;
+}

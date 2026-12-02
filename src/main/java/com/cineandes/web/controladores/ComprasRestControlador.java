@@ -89,4 +89,43 @@ public class ComprasRestControlador {
                     .body(e.getMessage());
         }
     }
+        // Confirmar una compra mediante la API REST.
+    @PostMapping("/{id}/confirmar")
+    public ResponseEntity<?> confirmar(@PathVariable Long id) {
+
+        try {
+
+            Compra compra = compraServicio.confirmar(id);
+
+            return ResponseEntity.ok(
+                    new CompraRespuesta(compra)
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            return ResponseEntity
+                    .badRequest()
+                    .body(java.util.Map.of("error", e.getMessage()));
+        }
+    }
+
+    // Cancelar una compra mediante la API REST.
+    @PostMapping("/{id}/cancelar")
+    public ResponseEntity<?> cancelar(@PathVariable Long id) {
+
+        try {
+
+            Compra compra = compraServicio.cancelar(id);
+
+            return ResponseEntity.ok(
+                    new CompraRespuesta(compra)
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            return ResponseEntity
+                    .badRequest()
+                    .body(java.util.Map.of("error", e.getMessage()));
+        }
+    }
 }
