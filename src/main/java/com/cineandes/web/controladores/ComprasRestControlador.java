@@ -4,6 +4,7 @@ package com.cineandes.web.controladores;
 import com.cineandes.dominio.compras.Compra;
 import com.cineandes.dominio.compras.Entrada;
 import com.cineandes.servicios.CompraServicio;
+import com.cineandes.servicios.PagoServicio;
 import com.cineandes.web.dto.CompraRequest;
 import com.cineandes.web.dto.CompraRespuesta;
 
@@ -15,6 +16,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Map;
 
 // Controlador REST para gestionar las compras.
 @RestController
@@ -22,9 +24,14 @@ import java.util.Optional;
 public class ComprasRestControlador {
 
     private final CompraServicio compraServicio;
+    private final PagoServicio pagoServicio;
 
-    public ComprasRestControlador(CompraServicio compraServicio) {
+    public ComprasRestControlador(
+            CompraServicio compraServicio,
+            PagoServicio pagoServicio
+    ) {
         this.compraServicio = compraServicio;
+        this.pagoServicio = pagoServicio;
     }
 
     // Consultar todas las compras.
@@ -89,7 +96,8 @@ public class ComprasRestControlador {
                     .body(e.getMessage());
         }
     }
-        // Confirmar una compra mediante la API REST.
+
+    // Confirmar una compra mediante la API REST.
     @PostMapping("/{id}/confirmar")
     public ResponseEntity<?> confirmar(@PathVariable Long id) {
 
@@ -105,7 +113,7 @@ public class ComprasRestControlador {
 
             return ResponseEntity
                     .badRequest()
-                    .body(java.util.Map.of("error", e.getMessage()));
+                    .body(Map.of("error", e.getMessage()));
         }
     }
 
@@ -125,7 +133,27 @@ public class ComprasRestControlador {
 
             return ResponseEntity
                     .badRequest()
-                    .body(java.util.Map.of("error", e.getMessage()));
+                    .body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    // Pagar una compra mediante la API REST.
+    @PostMapping("/{id}/pagar")
+    public ResponseEntity<?> pagar(@PathVariable Long id) {
+
+        try {
+
+            Compra compra = pagoServicio.pagar(id);
+
+            return ResponseEntity.ok(
+                    new CompraRespuesta(compra)
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            return ResponseEntity
+                    .badRequest()
+                    .body(Map.of("error", e.getMessage()));
         }
     }
 }

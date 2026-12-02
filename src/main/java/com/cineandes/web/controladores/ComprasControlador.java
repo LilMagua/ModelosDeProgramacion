@@ -11,6 +11,7 @@ import com.cineandes.dominio.confiteria.ProductoConfiteria;
 import com.cineandes.dominio.repositorios.UsuarioRepositorio;
 import com.cineandes.servicios.CompraServicio;
 import com.cineandes.servicios.FuncionServicio;
+import com.cineandes.servicios.PagoServicio;
 import com.cineandes.servicios.ProductoCatalogoServicio;
 
 import org.springframework.stereotype.Controller;
@@ -27,17 +28,20 @@ import java.util.List;
 public class ComprasControlador {
 
     private final CompraServicio compraServicio;
+    private final PagoServicio pagoServicio;
     private final UsuarioRepositorio usuarioRepositorio;
     private final FuncionServicio funcionServicio;
     private final ProductoCatalogoServicio productoCatalogoServicio;
 
     public ComprasControlador(
             CompraServicio compraServicio,
+            PagoServicio pagoServicio,
             UsuarioRepositorio usuarioRepositorio,
             FuncionServicio funcionServicio,
             ProductoCatalogoServicio productoCatalogoServicio
     ) {
         this.compraServicio = compraServicio;
+        this.pagoServicio = pagoServicio;
         this.usuarioRepositorio = usuarioRepositorio;
         this.funcionServicio = funcionServicio;
         this.productoCatalogoServicio = productoCatalogoServicio;
@@ -100,7 +104,6 @@ public class ComprasControlador {
                         comboId = combosIds.get(i);
                     }
 
-                    // Si no seleccionó producto ni combo, omitir esta fila.
                     boolean tieneProducto =
                             productoId != null && !productoId.isBlank();
 
@@ -113,7 +116,6 @@ public class ComprasControlador {
 
                     ProductoConfiteria producto = null;
 
-                    // Agregar el producto si fue seleccionado.
                     if (tieneProducto) {
 
                         ProductoCatalogo productoCatalogo =
@@ -131,7 +133,6 @@ public class ComprasControlador {
                         );
                     }
 
-                    // Agregar el combo o adicional si fue seleccionado.
                     if (tieneCombo) {
 
                         ProductoCatalogo comboCatalogo =
@@ -160,7 +161,6 @@ public class ComprasControlador {
                         }
                     }
 
-                    // Obtener la cantidad seleccionada.
                     Integer cantidad = 1;
 
                     if (cantidades != null && i < cantidades.size()) {
@@ -173,7 +173,6 @@ public class ComprasControlador {
                         );
                     }
 
-                    // Guardar el detalle de confitería.
                     detalles.add(new DetalleCompra(
                             null,
                             producto.getNombre(),
@@ -186,7 +185,6 @@ public class ComprasControlador {
                 }
             }
 
-            // Registrar la compra.
             compraServicio.crear(
                     clienteId,
                     funcionId,
@@ -211,7 +209,8 @@ public class ComprasControlador {
             return "redirect:/compras/crear";
         }
     }
-        // Confirmar una compra desde el navegador.
+
+    // Confirmar una compra desde el navegador.
     @PostMapping("/{id}/confirmar")
     public String confirmar(
             @PathVariable Long id,
@@ -252,6 +251,33 @@ public class ComprasControlador {
             redirectAttributes.addFlashAttribute(
                     "mensaje",
                     "Compra cancelada correctamente"
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    e.getMessage()
+            );
+        }
+
+        return "redirect:/compras";
+    }
+
+    // Pagar una compra desde el navegador.
+    @PostMapping("/{id}/pagar")
+    public String pagar(
+            @PathVariable Long id,
+            RedirectAttributes redirectAttributes
+    ) {
+
+        try {
+
+            pagoServicio.pagar(id);
+
+            redirectAttributes.addFlashAttribute(
+                    "mensaje",
+                    "Pago realizado correctamente"
             );
 
         } catch (IllegalArgumentException e) {
