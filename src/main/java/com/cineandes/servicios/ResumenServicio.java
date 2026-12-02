@@ -8,6 +8,7 @@ import com.cineandes.dominio.repositorios.CompraRepositorio;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -28,27 +29,35 @@ public class ResumenServicio {
         long totalCompras = compras.size();
 
         long comprasPagadas = compras.stream()
-                .filter(compra ->
-                        compra.getEstado() == EstadoCompra.PAGADA)
+                .filter(this::estaPagada)
                 .count();
 
         long entradasVendidas = compras.stream()
-                .filter(compra ->
-                        compra.getEstado() == EstadoCompra.PAGADA)
+                .filter(this::estaPagada)
                 .mapToLong(compra -> compra.getEntradas().size())
                 .sum();
 
         BigDecimal ingresos = compras.stream()
-                .filter(compra ->
-                        compra.getEstado() == EstadoCompra.PAGADA)
+                .filter(this::estaPagada)
                 .map(Compra::getTotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        return Map.of(
-                "totalCompras", totalCompras,
-                "comprasPagadas", comprasPagadas,
-                "entradasVendidas", entradasVendidas,
-                "ingresos", ingresos
-        );
+        // LinkedHashMap mantiene el orden de las claves en el JSON.
+        Map<String, Object> resumen = new LinkedHashMap<>();
+
+        resumen.put("totalCompras", totalCompras);
+        resumen.put("comprasPagadas", comprasPagadas);
+        resumen.put("entradasVendidas", entradasVendidas);
+        resumen.put("ingresos", ingresos);
+
+        return resumen;
+    }
+
+    // Una compra ya se cobró si está PAGADA o UTILIZADA: para usarla
+    // primero tuvo que pagarse, así que sigue sumando en las ventas.
+    private boolean estaPagada(Compra compra) {
+
+        return compra.getEstado() == EstadoCompra.PAGADA
+                || compra.getEstado() == EstadoCompra.UTILIZADA;
     }
 }

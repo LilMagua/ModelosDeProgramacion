@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import com.cineandes.dominio.excepciones.ConflictoException;
+import com.cineandes.dominio.excepciones.PagoRechazadoException;
 import com.cineandes.dominio.excepciones.RecursoNoEncontradoException;
 
 // Convierte las excepciones de la API REST en respuestas HTTP con el
@@ -36,8 +37,16 @@ public class ManejadorErroresRest {
         return construirRespuesta(HttpStatus.CONFLICT, e.getMessage());
     }
 
+    // 402: la pasarela de pagos rechazó el cobro.
+    @ExceptionHandler(PagoRechazadoException.class)
+    public ResponseEntity<Map<String, String>> manejarPagoRechazado(
+            PagoRechazadoException e
+    ) {
+        return construirRespuesta(HttpStatus.PAYMENT_REQUIRED, e.getMessage());
+    }
+
     // 400: datos inválidos o reglas de negocio incumplidas.
-    // Spring usa el manejador más específico, por eso las dos
+    // Spring usa el manejador más específico, por eso las tres
     // excepciones anteriores no llegan aquí.
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> manejarDatosInvalidos(
