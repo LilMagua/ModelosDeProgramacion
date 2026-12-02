@@ -51,19 +51,30 @@ public class CompraRepositorioPostgres implements CompraRepositorio {
     @Override
     public void guardar(Compra compra) {
 
+        // Si la compra ya existe, solamente actualizamos su estado.
+        // Sus entradas y detalles permanecen intactos.
+        if (compra.getId() != null) {
+
+            CompraEntity entidadExistente = compraJpaRepository
+                    .findById(compra.getId())
+                    .orElseThrow(() ->
+                            new IllegalArgumentException("La compra no existe"));
+
+            entidadExistente.setEstado(compra.getEstado().name());
+
+            compraJpaRepository.save(entidadExistente);
+
+            return;
+        }
+
+        // Si es una compra nueva, guardamos primero sus datos principales.
         CompraEntity entidad = convertirAEntidad(compra);
 
         CompraEntity entidadGuardada = compraJpaRepository.save(entidad);
 
         compra.setId(entidadGuardada.getId());
 
-        // Reemplazar las entradas anteriores de la compra.
-        List<EntradaEntity> entradasAnteriores =
-                entradaJpaRepository.findByCompra_Id(compra.getId());
-
-        entradaJpaRepository.deleteAll(entradasAnteriores);
-
-        // Guardar las entradas actuales.
+        // Guardar las entradas de la compra nueva.
         for (Entrada entrada : compra.getEntradas()) {
 
             EntradaEntity entradaEntity = new EntradaEntity();
@@ -78,13 +89,7 @@ public class CompraRepositorioPostgres implements CompraRepositorio {
             entrada.setId(entradaGuardada.getId());
         }
 
-        // Reemplazar los detalles anteriores de la compra.
-        List<DetalleCompraEntity> detallesAnteriores =
-                detalleCompraJpaRepository.findByCompra_Id(compra.getId());
-
-        detalleCompraJpaRepository.deleteAll(detallesAnteriores);
-
-        // Guardar los detalles actuales.
+        // Guardar los detalles de confitería de la compra nueva.
         for (DetalleCompra detalle : compra.getDetalles()) {
 
             DetalleCompraEntity detalleEntity = new DetalleCompraEntity();

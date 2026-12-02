@@ -44,10 +44,10 @@
 
         <div class="lista-funciones">
 
-            <article class="tarjeta funcion-item"
+            <article class="tarjeta compra-tarjeta"
                      th:each="compra : ${compras}">
 
-                <div class="funcion-informacion">
+                <div class="compra-informacion">
 
                     <h2>
                         Compra #<span th:text="${compra.id}"></span>
@@ -69,23 +69,83 @@
                     </p>
 
                     <p>
+                        Asientos:
+                        <strong>
+                            <span th:each="entrada, iteracion : ${compra.entradas}">
+                                <span th:text="${entrada.codigoAsiento}"></span>
+                                <span th:if="${!iteracion.last}">, </span>
+                            </span>
+                        </strong>
+                    </p>
+
+                    <p th:if="${!#lists.isEmpty(compra.entradas)}">
+                        Precio por boleta:
+                        <strong th:text="${'$ ' + #numbers.formatDecimal(compra.entradas[0].precio, 1, 2)}"></strong>
+                    </p>
+
+                </div>
+
+                <div class="compra-confiteria">
+
+                    <h3>Productos y combos</h3>
+
+                    <div th:if="${#lists.isEmpty(compra.detalles)}">
+                        <p class="compra-vacio">
+                            Sin productos ni combos.
+                        </p>
+                    </div>
+
+                    <div class="compra-producto"
+                         th:each="detalle : ${compra.detalles}">
+
+                        <span th:text="${detalle.descripcion}"></span>
+
+                        <span>
+                            Cantidad:
+                            <strong th:text="${detalle.cantidad}"></strong>
+                        </span>
+
+                        <strong th:text="${'$ ' + #numbers.formatDecimal(detalle.subtotal, 1, 2)}"></strong>
+
+                    </div>
+
+                </div>
+
+                <div class="compra-resumen">
+
+                    <p>
                         Estado:
                         <strong th:text="${compra.estado}"></strong>
                     </p>
 
-                    <p>
-                        Total:
+                    <p class="compra-total">
+                        Total de la compra:
                         <strong th:text="${'$ ' + #numbers.formatDecimal(compra.total, 1, 2)}"></strong>
                     </p>
 
                 </div>
 
-                <div class="funcion-acciones">
+                <div class="compra-acciones">
 
-                    <a th:href="@{/compras/{id}(id=${compra.id})}"
-                       class="btn btn-secundario">
-                        Ver detalle
-                    </a>
+                    <form th:if="${compra.estado.name() == 'PENDIENTE'}"
+                          th:action="@{/compras/{id}/confirmar(id=${compra.id})}"
+                          method="post">
+
+                        <button type="submit" class="btn btn-primario">
+                            Confirmar compra
+                        </button>
+
+                    </form>
+
+                    <form th:if="${compra.estado.name() == 'PENDIENTE' or compra.estado.name() == 'CONFIRMADA'}"
+                          th:action="@{/compras/{id}/cancelar(id=${compra.id})}"
+                          method="post">
+
+                        <button type="submit" class="btn btn-secundario">
+                            Cancelar compra
+                        </button>
+
+                    </form>
 
                 </div>
 

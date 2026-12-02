@@ -56,29 +56,24 @@ public class CompraServicio {
             List<DetalleCompra> detalles
     ) {
 
-        // Buscar el cliente en la base de datos.
         Usuario cliente = usuarioRepositorio.buscarPorId(clienteId)
                 .orElseThrow(() ->
                         new IllegalArgumentException("El cliente no existe")
                 );
 
-        // Buscar la función en la base de datos.
         Funcion funcion = funcionRepositorio.buscarPorId(funcionId)
                 .orElseThrow(() ->
                         new IllegalArgumentException("La función no existe")
                 );
 
-        // Seleccionar la tarifa correspondiente.
         EstrategiaTarifa tarifa = seleccionarTarifa(cliente, funcion);
 
-        // Calcular el precio de cada entrada.
         for (Entrada entrada : entradas) {
             entrada.setPrecio(
                     tarifa.calcularPrecio(funcion.getPrecioBase())
             );
         }
 
-        // Construir la compra utilizando el patrón Builder.
         Compra compra = new CompraBuilder()
                 .cliente(cliente)
                 .funcion(funcion)
@@ -87,10 +82,8 @@ public class CompraServicio {
                 .estado(EstadoCompra.PENDIENTE)
                 .construir();
 
-        // Ejecutar la cadena de validaciones.
         cadenaValidacion.validar(compra);
 
-        // Guardar la compra en PostgreSQL.
         compraRepositorio.guardar(compra);
 
         return compra;
@@ -102,7 +95,6 @@ public class CompraServicio {
             Funcion funcion
     ) {
 
-        // El martes tiene prioridad sobre las demás tarifas.
         if (funcion.getFechaHora().getDayOfWeek() == DayOfWeek.TUESDAY) {
             return new TarifaDiaCine();
         }
@@ -116,6 +108,53 @@ public class CompraServicio {
         }
 
         return new TarifaGeneral();
+    }
+
+    // Confirmar una compra pendiente.
+    public Compra confirmar(Long id) {
+
+        Compra compra = obtenerCompra(id);
+
+        if (compra.getEstado() != EstadoCompra.PENDIENTE) {
+            throw new IllegalArgumentException(
+                    "Solo se pueden confirmar compras pendientes"
+            );
+        }
+
+        compra.setEstado(EstadoCompra.CONFIRMADA);
+
+        compraRepositorio.guardar(compra);
+
+        return compra;
+    }
+
+    // Cancelar una compra pendiente o confirmada.
+    public Compra cancelar(Long id) {
+
+        Compra compra = obtenerCompra(id);
+
+        if (compra.getEstado() != EstadoCompra.PENDIENTE
+                && compra.getEstado() != EstadoCompra.CONFIRMADA) {
+
+            throw new IllegalArgumentException(
+                    "No se puede cancelar una compra pagada o utilizada"
+            );
+        }
+
+        compra.setEstado(EstadoCompra.CANCELADA);
+
+        compraRepositorio.guardar(compra);
+
+        return compra;
+    }
+
+    // Buscar una compra o informar que no existe.
+    private Compra obtenerCompra(Long id) {
+
+        return compraRepositorio.buscarPorId(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("La compra no existe")
+                );
     }
 
     // Consultar todas las compras.
