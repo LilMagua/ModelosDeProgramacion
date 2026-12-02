@@ -1,5 +1,5 @@
 
-package com.cineandes.configuracion;
+package com.cineandes.config;
 
 import com.cineandes.dominio.confiteria.ProductoCatalogo;
 import com.cineandes.dominio.repositorios.ProductoCatalogoRepositorio;
