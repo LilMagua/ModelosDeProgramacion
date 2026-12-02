@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Resumen | CineAndes</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<div class="app">
+
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <main class="contenido">
+
+        <h1 class="pagina-titulo">
+            Resumen de CineAndes
+        </h1>
+
+        <p class="pagina-descripcion">
+            Consulta general de compras, entradas vendidas e ingresos.
+        </p>
+
+        <div class="lista-funciones">
+
+            <article class="tarjeta">
+                <h2>Total de compras</h2>
+                <p class="pagina-titulo"
+                   th:text="${totalCompras}">0</p>
+            </article>
+
+            <br>
+
+            <article class="tarjeta">
+                <h2>Compras pagadas</h2>
+                <p class="pagina-titulo"
+                   th:text="${comprasPagadas}">0</p>
+            </article>
+
+            <br>
+
+            <article class="tarjeta">
+                <h2>Entradas vendidas</h2>
+                <p class="pagina-titulo"
+                   th:text="${entradasVendidas}">0</p>
+            </article>
+
+            <br>
+
+            <article class="tarjeta">
+                <h2>Ingresos totales</h2>
+                <p class="pagina-titulo"
+                   th:text="${'$ ' + #numbers.formatDecimal(ingresos, 1, 0)}">
+                    $ 0
+                </p>
+            </article>
+            <br>
+        </div>
+
+        <a th:href="@{/compras}" class="btn btn-primario">
+            Ver compras
+        </a>
+
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</div>
+
+</body>
+</html>
