@@ -1,4 +1,3 @@
-
 package com.cineandes.persistencia.postgres.adaptadores;
 
 import com.cineandes.dominio.repositorios.SalaRepositorio;
@@ -12,7 +11,6 @@ import com.cineandes.persistencia.postgres.repositorios.SalaJpaRepository;
 import com.cineandes.persistencia.postgres.repositorios.TipoSalaJpaRepository;
 
 import org.springframework.stereotype.Repository;
-
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -95,7 +93,7 @@ public class SalaRepositorioPostgres implements SalaRepositorio {
                 tipoSalaEntity.getId(),
                 tipoSalaEntity.getNombre(),
                 tipoSalaEntity.getDescripcion(),
-                tipoSalaEntity.getRecargoPorcentaje()
+                tipoSalaEntity.getRecargoFijo()
         );
 
         return new Sala(

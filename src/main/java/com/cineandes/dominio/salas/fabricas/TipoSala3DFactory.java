@@ -1,4 +1,3 @@
-
 package com.cineandes.dominio.salas.fabricas;
 
 import com.cineandes.dominio.salas.TipoSala;
@@ -15,7 +14,7 @@ public class TipoSala3DFactory extends TipoSalaFactory {
                 null,
                 "3D",
                 "Sala con proyección tridimensional y gafas especiales.",
-                new BigDecimal("20.00")
+                new BigDecimal("10000.00")
         );
     }
 }

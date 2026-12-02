@@ -17,8 +17,8 @@ public class TipoSalaEntity {
     @Column(name = "descripcion", nullable = false, columnDefinition = "TEXT")
     private String descripcion;
 
-    @Column(name = "recargo_porcentaje", nullable = false, precision = 5, scale = 2)
-    private BigDecimal recargoPorcentaje;
+    @Column(name = "recargo_fijo", nullable = false, precision = 12, scale = 2)
+    private BigDecimal recargoFijo;
 
     public TipoSalaEntity() {
     }
@@ -27,12 +27,12 @@ public class TipoSalaEntity {
             Long id,
             String nombre,
             String descripcion,
-            BigDecimal recargoPorcentaje
+            BigDecimal recargoFijo
     ) {
         this.id = id;
         this.nombre = nombre;
         this.descripcion = descripcion;
-        this.recargoPorcentaje = recargoPorcentaje;
+        this.recargoFijo = recargoFijo;
     }
 
     public Long getId() {
@@ -59,11 +59,11 @@ public class TipoSalaEntity {
         this.descripcion = descripcion;
     }
 
-    public BigDecimal getRecargoPorcentaje() {
-        return recargoPorcentaje;
+    public BigDecimal getRecargoFijo() {
+        return recargoFijo;
     }
 
-    public void setRecargoPorcentaje(BigDecimal recargoPorcentaje) {
-        this.recargoPorcentaje = recargoPorcentaje;
+    public void setRecargoFijo(BigDecimal recargoFijo) {
+        this.recargoFijo = recargoFijo;
     }
 }

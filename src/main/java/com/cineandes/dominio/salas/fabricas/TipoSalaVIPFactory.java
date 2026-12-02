@@ -1,4 +1,3 @@
-
 package com.cineandes.dominio.salas.fabricas;
 
 import com.cineandes.dominio.salas.TipoSala;
@@ -15,7 +14,7 @@ public class TipoSalaVIPFactory extends TipoSalaFactory {
                 null,
                 "VIP",
                 "Sala premium con asientos reclinables y mayor comodidad.",
-                new BigDecimal("40.00")
+                new BigDecimal("20000.00")
         );
     }
 }

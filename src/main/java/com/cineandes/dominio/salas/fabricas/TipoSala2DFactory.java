@@ -1,4 +1,3 @@
-
 package com.cineandes.dominio.salas.fabricas;
 
 import com.cineandes.dominio.salas.TipoSala;
@@ -12,7 +11,6 @@ public class TipoSala2DFactory extends TipoSalaFactory {
     public TipoSala crearTipoSala() {
 
         return new TipoSala(
-                // null, porque PostgreSQL lo asignará cuando guardemos el registro.
                 null,
                 "2D",
                 "Sala tradicional con proyección bidimensional.",

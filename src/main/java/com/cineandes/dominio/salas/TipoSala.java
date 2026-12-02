@@ -1,4 +1,3 @@
-
 package com.cineandes.dominio.salas;
 
 import java.math.BigDecimal;
@@ -8,7 +7,7 @@ public class TipoSala {
     private Long id;
     private String nombre;
     private String descripcion;
-    private BigDecimal recargoPorcentaje;
+    private BigDecimal recargoFijo;
 
     public TipoSala() {
     }
@@ -17,12 +16,12 @@ public class TipoSala {
             Long id,
             String nombre,
             String descripcion,
-            BigDecimal recargoPorcentaje
+            BigDecimal recargoFijo
     ) {
         this.id = id;
         this.nombre = nombre;
         this.descripcion = descripcion;
-        this.recargoPorcentaje = recargoPorcentaje;
+        this.recargoFijo = recargoFijo;
     }
 
     public Long getId() {
@@ -49,11 +48,11 @@ public class TipoSala {
         this.descripcion = descripcion;
     }
 
-    public BigDecimal getRecargoPorcentaje() {
-        return recargoPorcentaje;
+    public BigDecimal getRecargoFijo() {
+        return recargoFijo;
     }
 
-    public void setRecargoPorcentaje(BigDecimal recargoPorcentaje) {
-        this.recargoPorcentaje = recargoPorcentaje;
+    public void setRecargoFijo(BigDecimal recargoFijo) {
+        this.recargoFijo = recargoFijo;
     }
 }

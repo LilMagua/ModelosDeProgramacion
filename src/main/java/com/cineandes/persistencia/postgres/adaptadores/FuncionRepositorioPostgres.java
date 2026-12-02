@@ -123,7 +123,7 @@ public class FuncionRepositorioPostgres implements FuncionRepositorio {
                 tipoSalaEntity.getId(),
                 tipoSalaEntity.getNombre(),
                 tipoSalaEntity.getDescripcion(),
-                tipoSalaEntity.getRecargoPorcentaje()
+                tipoSalaEntity.getRecargoFijo()
         );
 
         Sala sala = new Sala(

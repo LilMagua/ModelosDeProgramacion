@@ -1,4 +1,3 @@
-
 package com.cineandes.servicios;
 
 import com.cineandes.dominio.compras.Compra;
@@ -22,6 +21,8 @@ import com.cineandes.dominio.usuarios.Usuario;
 
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.DayOfWeek;
 import java.util.List;
 import java.util.Optional;
@@ -68,9 +69,20 @@ public class CompraServicio {
 
         EstrategiaTarifa tarifa = seleccionarTarifa(cliente, funcion);
 
+        // Obtener el recargo fijo correspondiente al tipo de sala.
+        BigDecimal recargoFijo =
+                funcion.getSala().getTipoSala().getRecargoFijo();
+
+        // Sumar el recargo fijo al precio base de la función.
+        BigDecimal precioConRecargoSala =
+                funcion.getPrecioBase().add(recargoFijo);
+
+        // Aplicar el descuento correspondiente a cada entrada.
         for (Entrada entrada : entradas) {
+
             entrada.setPrecio(
-                    tarifa.calcularPrecio(funcion.getPrecioBase())
+                    tarifa.calcularPrecio(precioConRecargoSala)
+                            .setScale(2, RoundingMode.HALF_UP)
             );
         }
 

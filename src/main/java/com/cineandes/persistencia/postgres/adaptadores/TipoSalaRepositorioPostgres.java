@@ -1,4 +1,3 @@
-
 package com.cineandes.persistencia.postgres.adaptadores;
 
 import com.cineandes.dominio.repositorios.TipoSalaRepositorio;
@@ -61,7 +60,7 @@ public class TipoSalaRepositorioPostgres implements TipoSalaRepositorio {
         entidad.setId(tipoSala.getId());
         entidad.setNombre(tipoSala.getNombre());
         entidad.setDescripcion(tipoSala.getDescripcion());
-        entidad.setRecargoPorcentaje(tipoSala.getRecargoPorcentaje());
+        entidad.setRecargoFijo(tipoSala.getRecargoFijo());
 
         return entidad;
     }
@@ -72,7 +71,7 @@ public class TipoSalaRepositorioPostgres implements TipoSalaRepositorio {
                 entidad.getId(),
                 entidad.getNombre(),
                 entidad.getDescripcion(),
-                entidad.getRecargoPorcentaje()
+                entidad.getRecargoFijo()
         );
     }
 }

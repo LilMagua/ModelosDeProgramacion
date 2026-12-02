@@ -14,14 +14,16 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.LocalDateTime;
+import java.time.temporal.TemporalAdjusters;
 
 @Configuration
 public class FuncionesInicialesConfig {
 
-    @Order(4)        
+    @Order(4)
     @Bean
     public CommandLineRunner inicializarFunciones(
             FuncionRepositorio funcionRepositorio,
@@ -83,6 +85,10 @@ public class FuncionesInicialesConfig {
             // Utilizamos fechas futuras para las funciones.
             LocalDate fecha = LocalDate.now().plusDays(3);
 
+            // Calculamos el próximo martes para la función VIP.
+            LocalDate fechaMartes = LocalDate.now()
+                    .with(TemporalAdjusters.next(DayOfWeek.TUESDAY));
+
             // Creamos las funciones.
             Funcion funcion1 = new Funcion(
                     null,
@@ -102,11 +108,12 @@ public class FuncionesInicialesConfig {
                     "PROGRAMADA"
             );
 
+            // Coco en sala VIP queda programada para el próximo martes.
             Funcion funcion3 = new Funcion(
                     null,
                     coco,
                     salaVIP,
-                    LocalDateTime.of(fecha, LocalTime.of(18, 0)),
+                    LocalDateTime.of(fechaMartes, LocalTime.of(18, 0)),
                     new BigDecimal("20000"),
                     "PROGRAMADA"
             );
@@ -120,7 +127,7 @@ public class FuncionesInicialesConfig {
                     "PROGRAMADA"
             );
 
-            // Guardamos las funciones en PostgreSQL.
+            // Guardamos las películas en PostgreSQL.
             funcionRepositorio.guardar(funcion1);
             funcionRepositorio.guardar(funcion2);
             funcionRepositorio.guardar(funcion3);
