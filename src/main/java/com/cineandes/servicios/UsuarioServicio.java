@@ -1,14 +1,16 @@
 
 package com.cineandes.servicios;
 
-import com.cineandes.dominio.repositorios.UsuarioRepositorio;
-import com.cineandes.dominio.usuarios.Rol;
-import com.cineandes.dominio.usuarios.Usuario;
+import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.Optional;
+import com.cineandes.dominio.excepciones.ConflictoException;
+import com.cineandes.dominio.excepciones.RecursoNoEncontradoException;
+import com.cineandes.dominio.repositorios.UsuarioRepositorio;
+import com.cineandes.dominio.usuarios.Rol;
+import com.cineandes.dominio.usuarios.Usuario;
 
 @Service
 public class UsuarioServicio {
@@ -28,7 +30,7 @@ public class UsuarioServicio {
                 usuarioRepositorio.buscarPorUsername(usuario.getUsername());
 
         if (existente.isPresent()) {
-            throw new IllegalArgumentException(
+            throw new ConflictoException(
                     "Ya existe un usuario con ese nombre de usuario"
             );
         }
@@ -54,7 +56,7 @@ public class UsuarioServicio {
     public Usuario actualizar(Long id, Usuario usuario) {
 
         Usuario usuarioActual = usuarioRepositorio.buscarPorId(id)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe un usuario con el ID " + id
                 ));
 
@@ -66,7 +68,7 @@ public class UsuarioServicio {
         if (usuarioConMismoUsername.isPresent()
                 && !usuarioConMismoUsername.get().getId().equals(id)) {
 
-            throw new IllegalArgumentException(
+            throw new ConflictoException(
                     "Ese nombre de usuario ya está registrado"
             );
         }
@@ -88,7 +90,7 @@ public class UsuarioServicio {
     public void eliminar(Long id) {
 
         Usuario usuario = usuarioRepositorio.buscarPorId(id)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe un usuario con el ID " + id
                 ));
 
@@ -98,7 +100,7 @@ public class UsuarioServicio {
 
         usuarioRepositorio.eliminar(id);
     }
-
+    
     // Validar los datos del usuario
     private void validarDatos(Usuario usuario) {
 
@@ -166,7 +168,7 @@ public class UsuarioServicio {
                 .count();
 
         if (cantidadAdministradores <= 1) {
-            throw new IllegalArgumentException(
+            throw new ConflictoException(
                     "No se puede eliminar o cambiar el rol del último administrador"
             );
         }

@@ -1,5 +1,7 @@
 package com.cineandes.servicios;
 
+import com.cineandes.dominio.excepciones.ConflictoException;
+import com.cineandes.dominio.excepciones.RecursoNoEncontradoException;
 import com.cineandes.dominio.compras.Compra;
 import com.cineandes.dominio.compras.CompraBuilder;
 import com.cineandes.dominio.compras.DetalleCompra;
@@ -128,7 +130,7 @@ public class CompraServicio {
         Compra compra = obtenerCompra(id);
 
         if (compra.getEstado() != EstadoCompra.PENDIENTE) {
-            throw new IllegalArgumentException(
+            throw new ConflictoException(
                     "Solo se pueden confirmar compras pendientes"
             );
         }
@@ -148,7 +150,7 @@ public class CompraServicio {
         if (compra.getEstado() != EstadoCompra.PENDIENTE
                 && compra.getEstado() != EstadoCompra.CONFIRMADA) {
 
-            throw new IllegalArgumentException(
+            throw new ConflictoException(
                     "No se puede cancelar una compra pagada o utilizada"
             );
         }
@@ -165,7 +167,7 @@ public class CompraServicio {
 
         return compraRepositorio.buscarPorId(id)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("La compra no existe")
+                        new RecursoNoEncontradoException("La compra no existe")
                 );
     }
 

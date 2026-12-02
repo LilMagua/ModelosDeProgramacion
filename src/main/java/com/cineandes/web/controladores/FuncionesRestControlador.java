@@ -1,15 +1,27 @@
+
 package com.cineandes.web.controladores;
-
-import com.cineandes.dominio.funciones.Funcion;
-import com.cineandes.servicios.FuncionServicio;
-import com.cineandes.web.dto.FuncionRespuesta;
-
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-// Controlador REST para consultar las funciones.
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.cineandes.dominio.excepciones.RecursoNoEncontradoException;
+import com.cineandes.dominio.funciones.Funcion;
+import com.cineandes.dominio.peliculas.Pelicula;
+import com.cineandes.dominio.salas.Sala;
+import com.cineandes.servicios.FuncionServicio;
+import com.cineandes.web.dto.FuncionRequest;
+import com.cineandes.web.dto.FuncionRespuesta;
+
 @RestController
 @RequestMapping("/api/funciones")
 public class FuncionesRestControlador {
@@ -20,18 +32,94 @@ public class FuncionesRestControlador {
         this.funcionServicio = funcionServicio;
     }
 
-    // Consultar todas las funciones y sus sillas disponibles.
     @GetMapping
-    public ResponseEntity<List<FuncionRespuesta>> listarTodas() {
+    public ResponseEntity<List<FuncionRespuesta>> listar() {
 
-        List<FuncionRespuesta> funciones = funcionServicio.listarTodas()
-                .stream()
-                .map(funcion -> new FuncionRespuesta(
-                        funcion,
-                        funcionServicio.obtenerSillasDisponibles(funcion)
-                ))
-                .toList();
+        List<FuncionRespuesta> funciones =
+                funcionServicio.listarTodas()
+                        .stream()
+                        .map(this::convertirARespuesta)
+                        .toList();
 
         return ResponseEntity.ok(funciones);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<FuncionRespuesta> buscarPorId(
+            @PathVariable Long id
+    ) {
+
+        Funcion funcion = funcionServicio.buscarPorId(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "La función no existe"
+                ));
+
+        return ResponseEntity.ok(convertirARespuesta(funcion));
+    }
+
+    @PostMapping
+    public ResponseEntity<FuncionRespuesta> crear(
+            @RequestBody FuncionRequest datos
+    ) {
+
+        Funcion funcion = convertirAFuncion(datos);
+        Funcion creada = funcionServicio.crear(funcion);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(convertirARespuesta(creada));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<FuncionRespuesta> actualizar(
+            @PathVariable Long id,
+            @RequestBody FuncionRequest datos
+    ) {
+
+        Funcion funcion = convertirAFuncion(datos);
+
+        Funcion actualizada =
+                funcionServicio.actualizar(id, funcion);
+
+        return ResponseEntity.ok(convertirARespuesta(actualizada));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+
+        funcionServicio.eliminar(id);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    private FuncionRespuesta convertirARespuesta(Funcion funcion) {
+
+        return new FuncionRespuesta(
+                funcion,
+                funcionServicio.obtenerSillasDisponibles(funcion)
+        );
+    }
+
+    private Funcion convertirAFuncion(FuncionRequest datos) {
+
+        if (datos == null) {
+            throw new IllegalArgumentException(
+                    "Los datos de la función son obligatorios"
+            );
+        }
+
+        Pelicula pelicula = new Pelicula();
+        pelicula.setId(datos.getPeliculaId());
+
+        Sala sala = new Sala();
+        sala.setId(datos.getSalaId());
+
+        return new Funcion(
+                null,
+                pelicula,
+                sala,
+                datos.getFechaHora(),
+                datos.getPrecioBase(),
+                datos.getEstado()
+        );
     }
 }

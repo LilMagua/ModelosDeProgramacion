@@ -1,6 +1,7 @@
 
 package com.cineandes.dominio.compras.validaciones;
 
+import com.cineandes.dominio.excepciones.ConflictoException;
 import com.cineandes.dominio.compras.Compra;
 import com.cineandes.dominio.compras.Entrada;
 
@@ -46,7 +47,7 @@ public class ValidadorDisponibilidadAsientos extends ValidadorCompraBase {
         for (String codigoAsiento : asientosSolicitados) {
 
             if (asientosOcupados.contains(codigoAsiento)) {
-                throw new IllegalArgumentException(
+                throw new ConflictoException(
                         "El asiento " + codigoAsiento
                                 + " ya está ocupado."
                 );
