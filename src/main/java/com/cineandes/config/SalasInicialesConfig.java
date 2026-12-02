@@ -46,15 +46,15 @@ public class SalasInicialesConfig {
                     .orElseThrow();
 
             Sala sala1 = new Sala(
-                    null, "Sala 1", 100, 10, 10, tipo2D, true
+                    null, "Sala 1", 20, 10, 10, tipo2D, true
             );
 
             Sala sala2 = new Sala(
-                    null, "Sala 2", 80, 8, 10, tipo3D, true
+                    null, "Sala 2", 20, 8, 10, tipo3D, true
             );
 
             Sala salaVIP = new Sala(
-                    null, "Sala VIP", 30, 5, 6, tipoVIP, true
+                    null, "Sala VIP", 20, 5, 6, tipoVIP, true
             );
 
             salaRepositorio.guardar(sala1);

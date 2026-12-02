@@ -5,6 +5,7 @@ package com.cineandes.servicios;
 import com.cineandes.dominio.funciones.Funcion;
 import com.cineandes.dominio.peliculas.Pelicula;
 import com.cineandes.dominio.salas.Sala;
+import com.cineandes.dominio.compras.validaciones.DisponibilidadAsientos;
 
 // Interfaces de los repositorios
 import com.cineandes.dominio.repositorios.FuncionRepositorio;
@@ -17,6 +18,8 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.IntStream;
 
 @Service
 public class FuncionServicio {
@@ -24,15 +27,18 @@ public class FuncionServicio {
     private final FuncionRepositorio funcionRepositorio;
     private final PeliculaRepositorio peliculaRepositorio;
     private final SalaRepositorio salaRepositorio;
+    private final DisponibilidadAsientos disponibilidadAsientos;
 
     public FuncionServicio(
             FuncionRepositorio funcionRepositorio,
             PeliculaRepositorio peliculaRepositorio,
-            SalaRepositorio salaRepositorio
+            SalaRepositorio salaRepositorio,
+            DisponibilidadAsientos disponibilidadAsientos
     ) {
         this.funcionRepositorio = funcionRepositorio;
         this.peliculaRepositorio = peliculaRepositorio;
         this.salaRepositorio = salaRepositorio;
+        this.disponibilidadAsientos = disponibilidadAsientos;
     }
 
     // Crear una nueva función
@@ -40,19 +46,19 @@ public class FuncionServicio {
 
         validarDatos(funcion, null);
 
-        // Recuperamos la película real desde la base de datos
         Pelicula pelicula = peliculaRepositorio.buscarPorId(
                 funcion.getPelicula().getId()
         ).orElseThrow(() ->
                 new IllegalArgumentException("La película no existe")
         );
 
-        // Recuperamos la sala real desde la base de datos
         Sala sala = salaRepositorio.buscarPorId(
                 funcion.getSala().getId()
         ).orElseThrow(() ->
                 new IllegalArgumentException("La sala no existe")
         );
+
+        validarCapacidadSala(sala);
 
         funcion.setPelicula(pelicula);
         funcion.setSala(sala);
@@ -70,6 +76,33 @@ public class FuncionServicio {
     // Buscar una función por su identificador
     public Optional<Funcion> buscarPorId(Long id) {
         return funcionRepositorio.buscarPorId(id);
+    }
+
+    // Obtener las sillas disponibles de una función
+    public List<String> obtenerSillasDisponibles(Funcion funcion) {
+
+        if (funcion == null || funcion.getSala() == null ||
+                funcion.getSala().getCapacidad() == null) {
+            throw new IllegalArgumentException(
+                    "La función no tiene una sala con capacidad válida"
+            );
+        }
+
+        int capacidad = funcion.getSala().getCapacidad();
+
+        if (capacidad < 1 || capacidad > 20) {
+            throw new IllegalArgumentException(
+                    "La capacidad de la sala debe estar entre 1 y 20 sillas"
+            );
+        }
+
+        Set<String> sillasOcupadas =
+                disponibilidadAsientos.obtenerAsientosOcupados(funcion);
+
+        return IntStream.rangeClosed(1, capacidad)
+                .mapToObj(numero -> "A" + numero)
+                .filter(codigo -> !sillasOcupadas.contains(codigo))
+                .toList();
     }
 
     // Actualizar una función existente
@@ -94,6 +127,8 @@ public class FuncionServicio {
                 new IllegalArgumentException("La sala no existe")
         );
 
+        validarCapacidadSala(sala);
+
         funcionExistente.setPelicula(pelicula);
         funcionExistente.setSala(sala);
         funcionExistente.setFechaHora(datosActualizados.getFechaHora());
@@ -113,6 +148,19 @@ public class FuncionServicio {
         }
 
         funcionRepositorio.eliminar(id);
+    }
+
+    // Validar que la capacidad de la sala no supere 20 sillas
+    private void validarCapacidadSala(Sala sala) {
+
+        if (sala.getCapacidad() == null ||
+                sala.getCapacidad() < 1 ||
+                sala.getCapacidad() > 20) {
+
+            throw new IllegalArgumentException(
+                    "La capacidad de la sala debe estar entre 1 y 20 sillas"
+            );
+        }
     }
 
     // Validar los datos de una función

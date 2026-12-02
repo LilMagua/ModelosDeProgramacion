@@ -13,6 +13,42 @@
 
     <link rel="stylesheet" th:href="@{/css/estilos.css}">
 
+    <style>
+        .funcion-item {
+            padding: 24px;
+            margin-bottom: 12px;
+        }
+
+        .funcion-informacion h2 {
+            margin-bottom: 18px;
+        }
+
+        .funcion-informacion p {
+            margin: 10px 0;
+            line-height: 1.5;
+        }
+
+        .funcion-informacion p strong {
+            margin-left: 4px;
+        }
+
+        .funcion-estado {
+            display: inline-block;
+            margin-top: 12px;
+            margin-bottom: 8px;
+        }
+
+        .funcion-acciones {
+            margin-top: 18px;
+            gap: 10px;
+        }
+
+        .separador-funcion {
+            display: block;
+            margin: 12px 0;
+        }
+    </style>
+
 </head>
 
 <body>
@@ -53,68 +89,79 @@
         <!-- LISTADO -->
         <div class="lista-funciones">
 
-            <article class="tarjeta funcion-item"
-                     th:each="funcion : ${funciones}">
+            <th:block th:each="funcion, iteracion : ${funciones}">
 
-                <div class="funcion-informacion">
+                <article class="tarjeta funcion-item">
 
-                    <h2 th:text="${funcion.pelicula.titulo}">
-                        Película
-                    </h2>
+                    <div class="funcion-informacion">
 
-                    <p>
-                        Sala:
-                        <strong th:text="${funcion.sala.nombre}"></strong>
-                    </p>
+                        <h2 th:text="${funcion.pelicula.titulo}">
+                            Película
+                        </h2>
 
-                    <p>
-                        Tipo de sala:
-                        <strong th:text="${funcion.sala.tipoSala.nombre}"></strong>
-                    </p>
+                        <p>
+                            Sala:
+                            <strong th:text="${funcion.sala.nombre}"></strong>
+                        </p>
 
-                    <p>
-                        Fecha:
-                        <strong th:text="${#temporals.format(funcion.fechaHora, 'dd/MM/yyyy')}"></strong>
-                    </p>
+                        <p>
+                            Tipo de sala:
+                            <strong th:text="${funcion.sala.tipoSala.nombre}"></strong>
+                        </p>
 
-                    <p>
-                        Hora:
-                        <strong th:text="${#temporals.format(funcion.fechaHora, 'HH:mm')}"></strong>
-                    </p>
+                        <p>
+                            Fecha:
+                            <strong th:text="${#temporals.format(funcion.fechaHora, 'dd/MM/yyyy')}"></strong>
+                        </p>
 
-                    <p>
-                        Precio:
-                        <strong th:text="${'$ ' + #numbers.formatDecimal(funcion.precioBase, 1, 2)}"></strong>
-                    </p>
+                        <p>
+                            Hora:
+                            <strong th:text="${#temporals.format(funcion.fechaHora, 'HH:mm')}"></strong>
+                        </p>
 
-                    <span class="funcion-estado"
-                          th:text="${funcion.estado}">
-                    </span>
+                        <p>
+                            Sillas disponibles:
+                            <strong th:text="${sillasDisponibles[funcion.id]}"></strong>
+                        </p>
 
-                </div>
+                        <p>
+                            Precio:
+                            <strong th:text="${'$ ' + #numbers.formatDecimal(funcion.precioBase, 1, 2)}"></strong>
+                        </p>
 
-                <!-- ACCIONES -->
-                <div class="funcion-acciones">
+                        <span class="funcion-estado"
+                              th:text="${funcion.estado}">
+                        </span>
 
-                    <a th:href="@{/funciones/editar/{id}(id=${funcion.id})}"
-                       class="btn btn-secundario">
-                        Editar
-                    </a>
+                    </div>
 
-                    <form th:action="@{/funciones/eliminar/{id}(id=${funcion.id})}"
-                          method="post">
+                    <!-- ACCIONES -->
+                    <div class="funcion-acciones">
 
-                        <button type="submit"
-                                class="btn btn-eliminar"
-                                onclick="return confirm('¿Estás seguro de eliminar esta función?')">
-                            Eliminar
-                        </button>
+                        <a th:href="@{/funciones/editar/{id}(id=${funcion.id})}"
+                           class="btn btn-secundario">
+                            Editar
+                        </a>
 
-                    </form>
+                        <form th:action="@{/funciones/eliminar/{id}(id=${funcion.id})}"
+                              method="post">
 
-                </div>
+                            <button type="submit"
+                                    class="btn btn-eliminar"
+                                    onclick="return confirm('¿Estás seguro de eliminar esta función?')">
+                                Eliminar
+                            </button>
 
-            </article>
+                        </form>
+
+                    </div>
+
+                </article>
+
+                <!-- ESPACIO ENTRE FUNCIONES -->
+                <br class="separador-funcion">
+
+            </th:block>
 
             <!-- LISTADO VACÍO -->
             <div th:if="${#lists.isEmpty(funciones)}"
