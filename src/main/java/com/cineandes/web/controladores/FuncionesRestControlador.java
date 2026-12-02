@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.cineandes.dominio.excepciones.RecursoNoEncontradoException;
 import com.cineandes.dominio.funciones.Funcion;
 import com.cineandes.dominio.peliculas.Pelicula;
 import com.cineandes.dominio.salas.Sala;
@@ -20,6 +21,7 @@ import com.cineandes.servicios.FuncionServicio;
 import com.cineandes.web.dto.FuncionRequest;
 import com.cineandes.web.dto.FuncionRespuesta;
 
+// Los errores (400, 404, 409) los convierte a JSON ManejadorErroresRest.
 @RestController
 @RequestMapping("/api/funciones")
 public class FuncionesRestControlador {
@@ -43,70 +45,51 @@ public class FuncionesRestControlador {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> buscarPorId(@PathVariable Long id) {
+    public ResponseEntity<FuncionRespuesta> buscarPorId(
+            @PathVariable Long id
+    ) {
 
-        return funcionServicio.buscarPorId(id)
-                .<ResponseEntity<?>>map(funcion ->
-                        ResponseEntity.ok(new FuncionRespuesta(funcion))
-                )
-                .orElseGet(() ->
-                        ResponseEntity.status(HttpStatus.NOT_FOUND)
-                                .body("La función no existe")
-                );
+        Funcion funcion = funcionServicio.buscarPorId(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "La función no existe"
+                ));
+
+        return ResponseEntity.ok(new FuncionRespuesta(funcion));
     }
 
     @PostMapping
-    public ResponseEntity<?> crear(@RequestBody FuncionRequest datos) {
+    public ResponseEntity<FuncionRespuesta> crear(
+            @RequestBody FuncionRequest datos
+    ) {
 
-        try {
+        Funcion funcion = convertirAFuncion(datos);
 
-            Funcion funcion = convertirAFuncion(datos);
+        Funcion creada = funcionServicio.crear(funcion);
 
-            Funcion creada = funcionServicio.crear(funcion);
-
-            return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(new FuncionRespuesta(creada));
-
-        } catch (IllegalArgumentException e) {
-
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new FuncionRespuesta(creada));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> actualizar(
+    public ResponseEntity<FuncionRespuesta> actualizar(
             @PathVariable Long id,
             @RequestBody FuncionRequest datos
     ) {
 
-        try {
+        Funcion funcion = convertirAFuncion(datos);
 
-            Funcion funcion = convertirAFuncion(datos);
+        Funcion actualizada =
+                funcionServicio.actualizar(id, funcion);
 
-            Funcion actualizada =
-                    funcionServicio.actualizar(id, funcion);
-
-            return ResponseEntity.ok(new FuncionRespuesta(actualizada));
-
-        } catch (IllegalArgumentException e) {
-
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.ok(new FuncionRespuesta(actualizada));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> eliminar(@PathVariable Long id) {
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
 
-        try {
+        funcionServicio.eliminar(id);
 
-            funcionServicio.eliminar(id);
-
-            return ResponseEntity.noContent().build();
-
-        } catch (IllegalArgumentException e) {
-
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.noContent().build();
     }
 
     private Funcion convertirAFuncion(FuncionRequest datos) {

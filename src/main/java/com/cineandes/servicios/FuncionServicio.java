@@ -2,6 +2,8 @@
 package com.cineandes.servicios;
 
 // Clases del dominio
+import com.cineandes.dominio.excepciones.ConflictoException;
+import com.cineandes.dominio.excepciones.RecursoNoEncontradoException;
 import com.cineandes.dominio.funciones.Funcion;
 import com.cineandes.dominio.peliculas.Pelicula;
 import com.cineandes.dominio.salas.Sala;
@@ -77,7 +79,7 @@ public class FuncionServicio {
 
         Funcion funcionExistente = funcionRepositorio.buscarPorId(id)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("La función no existe")
+                        new RecursoNoEncontradoException("La función no existe")
                 );
 
         validarDatos(datosActualizados, id);
@@ -109,7 +111,7 @@ public class FuncionServicio {
     public void eliminar(Long id) {
 
         if (funcionRepositorio.buscarPorId(id).isEmpty()) {
-            throw new IllegalArgumentException("La función no existe");
+            throw new RecursoNoEncontradoException("La función no existe");
         }
 
         funcionRepositorio.eliminar(id);
@@ -165,7 +167,7 @@ public class FuncionServicio {
                     otraFuncion.getFechaHora().equals(funcion.getFechaHora());
 
             if (esOtraFuncion && mismaSala && mismaFecha) {
-                throw new IllegalArgumentException(
+                throw new ConflictoException(
                         "Ya existe una función programada en esa sala y horario"
                 );
             }

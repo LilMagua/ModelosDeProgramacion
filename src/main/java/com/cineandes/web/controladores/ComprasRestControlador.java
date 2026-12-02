@@ -2,7 +2,9 @@
 package com.cineandes.web.controladores;
 
 import com.cineandes.dominio.compras.Compra;
+import com.cineandes.dominio.compras.DetalleCompra;
 import com.cineandes.dominio.compras.Entrada;
+import com.cineandes.dominio.excepciones.RecursoNoEncontradoException;
 import com.cineandes.servicios.CompraServicio;
 import com.cineandes.web.dto.CompraRequest;
 import com.cineandes.web.dto.CompraRespuesta;
@@ -14,9 +16,9 @@ import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 // Controlador REST para gestionar las compras.
+// Los errores (400, 404, 409) los convierte a JSON ManejadorErroresRest.
 @RestController
 @RequestMapping("/api/compras")
 public class ComprasRestControlador {
@@ -41,91 +43,90 @@ public class ComprasRestControlador {
 
     // Consultar una compra por su identificador.
     @GetMapping("/{id}")
-    public ResponseEntity<?> buscarPorId(@PathVariable Long id) {
+    public ResponseEntity<CompraRespuesta> buscarPorId(
+            @PathVariable Long id
+    ) {
 
-        Optional<Compra> compra = compraServicio.buscarPorId(id);
+        Compra compra = compraServicio.buscarPorId(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "La compra no existe"
+                ));
 
-        if (compra.isPresent()) {
-
-            return ResponseEntity.ok(
-                    new CompraRespuesta(compra.get())
-            );
-
-        } else {
-
-            return ResponseEntity
-                    .status(HttpStatus.NOT_FOUND)
-                    .body("La compra no existe");
-        }
+        return ResponseEntity.ok(new CompraRespuesta(compra));
     }
 
     // Registrar una nueva compra.
     @PostMapping
-    public ResponseEntity<?> crear(@RequestBody CompraRequest solicitud) {
+    public ResponseEntity<CompraRespuesta> crear(
+            @RequestBody CompraRequest solicitud
+    ) {
 
-        try {
+        validarSolicitud(solicitud);
 
-            List<Entrada> entradas = new ArrayList<>();
+        List<Entrada> entradas = new ArrayList<>();
 
-            for (String asiento : solicitud.getAsientos()) {
-                entradas.add(new Entrada(null, asiento, BigDecimal.ZERO));
-            }
-
-            Compra compra = compraServicio.crear(
-                    solicitud.getClienteId(),
-                    solicitud.getFuncionId(),
-                    entradas,
-                    solicitud.getDetalles()
-            );
-
-            return ResponseEntity
-                    .status(HttpStatus.CREATED)
-                    .body(new CompraRespuesta(compra));
-
-        } catch (IllegalArgumentException e) {
-
-            return ResponseEntity
-                    .badRequest()
-                    .body(e.getMessage());
+        for (String asiento : solicitud.getAsientos()) {
+            entradas.add(new Entrada(null, asiento, BigDecimal.ZERO));
         }
+
+        List<DetalleCompra> detalles = solicitud.getDetalles() != null
+                ? solicitud.getDetalles()
+                : new ArrayList<>();
+
+        Compra compra = compraServicio.crear(
+                solicitud.getClienteId(),
+                solicitud.getFuncionId(),
+                entradas,
+                detalles
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(new CompraRespuesta(compra));
     }
-        // Confirmar una compra mediante la API REST.
+
+    // Confirmar una compra mediante la API REST.
     @PostMapping("/{id}/confirmar")
-    public ResponseEntity<?> confirmar(@PathVariable Long id) {
+    public ResponseEntity<CompraRespuesta> confirmar(
+            @PathVariable Long id
+    ) {
 
-        try {
+        Compra compra = compraServicio.confirmar(id);
 
-            Compra compra = compraServicio.confirmar(id);
-
-            return ResponseEntity.ok(
-                    new CompraRespuesta(compra)
-            );
-
-        } catch (IllegalArgumentException e) {
-
-            return ResponseEntity
-                    .badRequest()
-                    .body(java.util.Map.of("error", e.getMessage()));
-        }
+        return ResponseEntity.ok(new CompraRespuesta(compra));
     }
 
     // Cancelar una compra mediante la API REST.
     @PostMapping("/{id}/cancelar")
-    public ResponseEntity<?> cancelar(@PathVariable Long id) {
+    public ResponseEntity<CompraRespuesta> cancelar(
+            @PathVariable Long id
+    ) {
 
-        try {
+        Compra compra = compraServicio.cancelar(id);
 
-            Compra compra = compraServicio.cancelar(id);
+        return ResponseEntity.ok(new CompraRespuesta(compra));
+    }
 
-            return ResponseEntity.ok(
-                    new CompraRespuesta(compra)
+    // Comprobar los datos obligatorios de la solicitud.
+    // Sin esto, un campo ausente terminaría en un error 500.
+    private void validarSolicitud(CompraRequest solicitud) {
+
+        if (solicitud == null) {
+            throw new IllegalArgumentException(
+                    "Los datos de la compra son obligatorios"
             );
+        }
 
-        } catch (IllegalArgumentException e) {
+        if (solicitud.getClienteId() == null) {
+            throw new IllegalArgumentException("Debes indicar el cliente");
+        }
 
-            return ResponseEntity
-                    .badRequest()
-                    .body(java.util.Map.of("error", e.getMessage()));
+        if (solicitud.getFuncionId() == null) {
+            throw new IllegalArgumentException("Debes indicar la función");
+        }
+
+        if (solicitud.getAsientos() == null) {
+            throw new IllegalArgumentException("Debes indicar los asientos");
         }
     }
 }

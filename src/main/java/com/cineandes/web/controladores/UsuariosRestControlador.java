@@ -1,6 +1,7 @@
 
 package com.cineandes.web.controladores;
 
+import com.cineandes.dominio.excepciones.RecursoNoEncontradoException;
 import com.cineandes.dominio.usuarios.Usuario;
 import com.cineandes.servicios.UsuarioServicio;
 import com.cineandes.web.dto.UsuarioRequest;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 // Este controlador atiende peticiones de API REST.
+// Los errores (400, 404, 409) los convierte a JSON ManejadorErroresRest.
 @RestController
 @RequestMapping("/api/usuarios")
 public class UsuariosRestControlador {
@@ -38,83 +40,55 @@ public class UsuariosRestControlador {
 
     // CONSULTAR UN USUARIO POR ID
     @GetMapping("/{id}")
-    public ResponseEntity<?> buscarPorId(@PathVariable Long id) {
+    public ResponseEntity<UsuarioRespuesta> buscarPorId(@PathVariable Long id) {
 
-        return usuarioServicio.buscarPorId(id)
-                .<ResponseEntity<?>>map(usuario ->
-                        ResponseEntity.ok(new UsuarioRespuesta(usuario))
-                )
-                .orElseGet(() ->
-                        ResponseEntity
-                                .status(HttpStatus.NOT_FOUND)
-                                .body("No existe un usuario con el ID " + id)
-                );
+        Usuario usuario = usuarioServicio.buscarPorId(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "No existe un usuario con el ID " + id
+                ));
+
+        return ResponseEntity.ok(new UsuarioRespuesta(usuario));
     }
 
     // CREAR UN USUARIO
     @PostMapping
-    public ResponseEntity<?> crear(@RequestBody UsuarioRequest datos) {
+    public ResponseEntity<UsuarioRespuesta> crear(
+            @RequestBody UsuarioRequest datos
+    ) {
 
-        try {
+        Usuario usuario = convertirAUsuario(datos);
 
-            Usuario usuario = convertirAUsuario(datos);
+        Usuario usuarioCreado = usuarioServicio.crear(usuario);
 
-            Usuario usuarioCreado = usuarioServicio.crear(usuario);
-
-            return ResponseEntity
-                    .status(HttpStatus.CREATED)
-                    .body(new UsuarioRespuesta(usuarioCreado));
-
-        } catch (IllegalArgumentException e) {
-
-            return ResponseEntity
-                    .badRequest()
-                    .body(e.getMessage());
-        }
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(new UsuarioRespuesta(usuarioCreado));
     }
 
     // ACTUALIZAR UN USUARIO
     @PutMapping("/{id}")
-    public ResponseEntity<?> actualizar(
+    public ResponseEntity<UsuarioRespuesta> actualizar(
             @PathVariable Long id,
             @RequestBody UsuarioRequest datos
     ) {
 
-        try {
+        Usuario usuario = convertirAUsuario(datos);
 
-            Usuario usuario = convertirAUsuario(datos);
+        Usuario usuarioActualizado =
+                usuarioServicio.actualizar(id, usuario);
 
-            Usuario usuarioActualizado =
-                    usuarioServicio.actualizar(id, usuario);
-
-            return ResponseEntity.ok(
-                    new UsuarioRespuesta(usuarioActualizado)
-            );
-
-        } catch (IllegalArgumentException e) {
-
-            return ResponseEntity
-                    .badRequest()
-                    .body(e.getMessage());
-        }
+        return ResponseEntity.ok(
+                new UsuarioRespuesta(usuarioActualizado)
+        );
     }
 
     // ELIMINAR UN USUARIO
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> eliminar(@PathVariable Long id) {
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
 
-        try {
+        usuarioServicio.eliminar(id);
 
-            usuarioServicio.eliminar(id);
-
-            return ResponseEntity.noContent().build();
-
-        } catch (IllegalArgumentException e) {
-
-            return ResponseEntity
-                    .badRequest()
-                    .body(e.getMessage());
-        }
+        return ResponseEntity.noContent().build();
     }
 
     // CONVERTIR LOS DATOS RECIBIDOS EN UN OBJETO DEL DOMINIO

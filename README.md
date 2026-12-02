@@ -503,3 +503,531 @@ El objetivo es construir un sistema funcional de gestión de una cadena de cines
 Además de cumplir los requisitos funcionales, se busca demostrar la aplicación práctica de patrones de diseño, una arquitectura organizada y una separación clara de responsabilidades.
 
 El desarrollo se realizará progresivamente, verificando la compilación y el funcionamiento de cada módulo antes de avanzar al siguiente.
+
+# 10. Diagramas
+
+## Diagrama de clases
+```mermaid
+classDiagram
+    direction TB
+
+    %% ===================== DOMINIO: MODELO =====================
+    class Usuario {
+        -Long id
+        -String nombre
+        -String username
+        -String contrasena
+        -Rol rol
+        -Integer edad
+        -TipoCliente tipoCliente
+    }
+    class Rol {
+        <<enumeration>>
+        ADMINISTRADOR
+        USUARIO
+    }
+    class TipoCliente {
+        <<enumeration>>
+        GENERAL
+        ESTUDIANTE
+        AFILIADO
+    }
+    class Pelicula {
+        -Long id
+        -String titulo
+        -String sinopsis
+        -Integer duracionMinutos
+        -String clasificacion
+        -String genero
+        -String idioma
+        -String formato
+        -Boolean activa
+    }
+    class TipoSala {
+        -Long id
+        -String nombre
+        -String descripcion
+        -BigDecimal recargoPorcentaje
+    }
+    class Sala {
+        -Long id
+        -String nombre
+        -Integer capacidad
+        -Integer filas
+        -Integer columnas
+        -Boolean activa
+    }
+    class Funcion {
+        -Long id
+        -LocalDateTime fechaHora
+        -BigDecimal precioBase
+        -String estado
+    }
+    class Compra {
+        -Long id
+        -EstadoCompra estado
+        -LocalDateTime fechaCreacion
+        -BigDecimal total
+        +calcularTotal() BigDecimal
+    }
+    class EstadoCompra {
+        <<enumeration>>
+        PENDIENTE
+        CONFIRMADA
+        PAGADA
+        CANCELADA
+        UTILIZADA
+    }
+    class Entrada {
+        -Long id
+        -String codigoAsiento
+        -BigDecimal precio
+    }
+    class DetalleCompra {
+        -Long id
+        -String descripcion
+        -Integer cantidad
+        -BigDecimal precioUnitario
+        -BigDecimal subtotal
+    }
+
+    Usuario --> Rol
+    Usuario --> TipoCliente
+    Sala --> TipoSala
+    Funcion --> Pelicula
+    Funcion --> Sala
+    Compra --> Usuario : cliente
+    Compra --> Funcion
+    Compra --> EstadoCompra
+    Compra "1" *-- "*" Entrada
+    Compra "1" *-- "*" DetalleCompra
+
+    %% ===================== PATRÓN BUILDER =====================
+    class CompraBuilder {
+        -Usuario cliente
+        -Funcion funcion
+        -List~Entrada~ entradas
+        -List~DetalleCompra~ detalles
+        -EstadoCompra estado
+        +cliente(Usuario) CompraBuilder
+        +funcion(Funcion) CompraBuilder
+        +entradas(List~Entrada~) CompraBuilder
+        +detalles(List~DetalleCompra~) CompraBuilder
+        +estado(EstadoCompra) CompraBuilder
+        +construir() Compra
+    }
+    CompraBuilder ..> Compra : construye
+
+    %% ===================== PATRÓN STRATEGY (tarifas) =====================
+    class EstrategiaTarifa {
+        <<interface>>
+        +calcularPrecio(BigDecimal precioBase) BigDecimal
+    }
+    class TarifaGeneral
+    class TarifaEstudiante
+    class TarifaSocio
+    class TarifaDiaCine
+    EstrategiaTarifa <|.. TarifaGeneral
+    EstrategiaTarifa <|.. TarifaEstudiante
+    EstrategiaTarifa <|.. TarifaSocio
+    EstrategiaTarifa <|.. TarifaDiaCine
+
+    %% ===================== PATRÓN FACTORY METHOD (tipos de sala) =====================
+    class TipoSalaFactory {
+        <<abstract>>
+        +crearTipoSala()* TipoSala
+    }
+    class TipoSala2DFactory
+    class TipoSala3DFactory
+    class TipoSalaVIPFactory
+    TipoSalaFactory <|-- TipoSala2DFactory
+    TipoSalaFactory <|-- TipoSala3DFactory
+    TipoSalaFactory <|-- TipoSalaVIPFactory
+    TipoSalaFactory ..> TipoSala : crea
+
+    %% ===================== PATRÓN DECORATOR (confitería) =====================
+    class ProductoConfiteria {
+        <<interface>>
+        +getNombre() String
+        +getPrecio() BigDecimal
+    }
+    class ProductoBase {
+        -String nombre
+        -BigDecimal precio
+    }
+    class DecoradorProducto {
+        <<abstract>>
+        #ProductoConfiteria producto
+    }
+    class ProductoAdicional {
+        -String nombreAdicional
+        -BigDecimal precioAdicional
+    }
+    class ProductoCatalogo {
+        -Long id
+        -String nombre
+        -BigDecimal precio
+    }
+    ProductoConfiteria <|.. ProductoBase
+    ProductoConfiteria <|.. DecoradorProducto
+    DecoradorProducto <|-- ProductoAdicional
+    DecoradorProducto o--> ProductoConfiteria : envuelve
+
+    %% ===================== PATRÓN CHAIN OF RESPONSIBILITY (validaciones) =====================
+    class ValidadorCompraHandler {
+        <<interface>>
+        +setSiguiente(ValidadorCompraHandler)
+        +validar(Compra)
+    }
+    class ValidadorCompraBase {
+        <<abstract>>
+        -ValidadorCompraHandler siguiente
+        #validarSiguiente(Compra)
+    }
+    class ValidadorCompra
+    class ValidadorFuncion {
+        -int MINUTOS_CIERRE_VENTAS
+    }
+    class ValidadorCantidadEntradas {
+        -int MAXIMO_ENTRADAS
+    }
+    class ValidadorDisponibilidadAsientos
+    class ValidadorEdad
+    class ValidadorEntrada {
+        +validar(Entrada)
+    }
+    class ValidadorDetalleCompra {
+        +validar(DetalleCompra)
+    }
+    class CadenaValidacionCompra {
+        -ValidadorCompraHandler primerValidador
+        +validar(Compra)
+    }
+    class DisponibilidadAsientos {
+        <<interface>>
+        +obtenerAsientosOcupados(Funcion) Set~String~
+    }
+
+    ValidadorCompraHandler <|.. ValidadorCompraBase
+    ValidadorCompraBase <|-- ValidadorCompra
+    ValidadorCompraBase <|-- ValidadorFuncion
+    ValidadorCompraBase <|-- ValidadorCantidadEntradas
+    ValidadorCompraBase <|-- ValidadorDisponibilidadAsientos
+    ValidadorCompraBase <|-- ValidadorEdad
+    ValidadorCompraBase o--> ValidadorCompraHandler : siguiente
+    ValidadorCompra --> ValidadorEntrada
+    ValidadorCompra --> ValidadorDetalleCompra
+    ValidadorDisponibilidadAsientos --> DisponibilidadAsientos
+    CadenaValidacionCompra --> ValidadorCompraHandler : primerValidador
+    CadenaValidacionCompra ..> ValidadorCompra : arma la cadena
+    CadenaValidacionCompra ..> ValidadorFuncion
+    CadenaValidacionCompra ..> ValidadorCantidadEntradas
+    CadenaValidacionCompra ..> ValidadorDisponibilidadAsientos
+    CadenaValidacionCompra ..> ValidadorEdad
+
+    %% ===================== PUERTOS: REPOSITORIOS (dominio) =====================
+    class UsuarioRepositorio {
+        <<interface>>
+        +guardar(Usuario)
+        +listarTodos() List~Usuario~
+        +buscarPorId(Long) Optional~Usuario~
+        +buscarPorUsername(String) Optional~Usuario~
+        +eliminar(Long)
+    }
+    class PeliculaRepositorio {
+        <<interface>>
+        +guardar(Pelicula)
+        +listarTodas() List~Pelicula~
+        +buscarPorId(Long) Optional~Pelicula~
+        +eliminar(Long)
+    }
+    class TipoSalaRepositorio {
+        <<interface>>
+        +guardar(TipoSala)
+        +listarTodos() List~TipoSala~
+        +buscarPorId(Long) Optional~TipoSala~
+        +eliminar(Long)
+    }
+    class SalaRepositorio {
+        <<interface>>
+        +guardar(Sala)
+        +listarTodas() List~Sala~
+        +buscarPorId(Long) Optional~Sala~
+        +eliminar(Long)
+    }
+    class FuncionRepositorio {
+        <<interface>>
+        +guardar(Funcion)
+        +listarTodas() List~Funcion~
+        +buscarPorId(Long) Optional~Funcion~
+        +eliminar(Long)
+    }
+    class CompraRepositorio {
+        <<interface>>
+        +guardar(Compra)
+        +listarTodas() List~Compra~
+        +buscarPorId(Long) Optional~Compra~
+    }
+    class ProductoCatalogoRepositorio {
+        <<interface>>
+        +guardar(ProductoCatalogo) ProductoCatalogo
+        +listarTodos() List~ProductoCatalogo~
+        +buscarPorId(Long) Optional~ProductoCatalogo~
+    }
+
+    %% ===================== SERVICIOS =====================
+    class UsuarioServicio {
+        +crear(Usuario) Usuario
+        +actualizar(Long, Usuario) Usuario
+        +listarTodos() List~Usuario~
+        +buscarPorId(Long) Optional~Usuario~
+        +eliminar(Long)
+    }
+    class FuncionServicio {
+        +crear(Funcion) Funcion
+        +actualizar(Long, Funcion) Funcion
+        +listarTodas() List~Funcion~
+        +buscarPorId(Long) Optional~Funcion~
+        +eliminar(Long)
+    }
+    class CompraServicio {
+        +crear(...) Compra
+        +confirmar(Long) Compra
+        +cancelar(Long) Compra
+        +listarTodas() List~Compra~
+        +buscarPorId(Long) Optional~Compra~
+        -seleccionarTarifa(Usuario, Funcion) EstrategiaTarifa
+    }
+    class ProductoCatalogoServicio {
+        +listarTodos() List~ProductoCatalogo~
+        +buscarPorId(Long) Optional~ProductoCatalogo~
+    }
+
+    UsuarioServicio --> UsuarioRepositorio
+    FuncionServicio --> FuncionRepositorio
+    FuncionServicio --> PeliculaRepositorio
+    FuncionServicio --> SalaRepositorio
+    CompraServicio --> CompraRepositorio
+    CompraServicio --> UsuarioRepositorio
+    CompraServicio --> FuncionRepositorio
+    CompraServicio --> CadenaValidacionCompra
+    CompraServicio ..> CompraBuilder
+    CompraServicio ..> EstrategiaTarifa
+    ProductoCatalogoServicio --> ProductoCatalogoRepositorio
+
+    %% ===================== ADAPTADORES (persistencia Postgres) =====================
+    class UsuarioRepositorioPostgres
+    class PeliculaRepositorioPostgres
+    class TipoSalaRepositorioPostgres
+    class SalaRepositorioPostgres
+    class FuncionRepositorioPostgres
+    class CompraRepositorioPostgres
+    class ProductoCatalogoRepositorioPostgres
+    class DisponibilidadAsientosPostgres
+
+    UsuarioRepositorio <|.. UsuarioRepositorioPostgres
+    PeliculaRepositorio <|.. PeliculaRepositorioPostgres
+    TipoSalaRepositorio <|.. TipoSalaRepositorioPostgres
+    SalaRepositorio <|.. SalaRepositorioPostgres
+    FuncionRepositorio <|.. FuncionRepositorioPostgres
+    CompraRepositorio <|.. CompraRepositorioPostgres
+    ProductoCatalogoRepositorio <|.. ProductoCatalogoRepositorioPostgres
+    DisponibilidadAsientos <|.. DisponibilidadAsientosPostgres
+
+    CompraRepositorioPostgres --> UsuarioRepositorio
+    CompraRepositorioPostgres --> FuncionRepositorio
+```
+## Diagrama de componentes
+```mermaid
+flowchart TB
+
+    %% ===================== ACTORES EXTERNOS =====================
+    Navegador(["Navegador web"])
+    ClienteAPI(["Cliente API REST<br/>Postman / front externo"])
+
+    %% ===================== CAPA WEB =====================
+    subgraph WEB["Capa Web · Spring MVC"]
+        CtrlMVC["«component»<br/>Controladores MVC<br/>Inicio · Usuarios · Funciones · Compras"]
+        CtrlREST["«component»<br/>Controladores REST<br/>/api/usuarios · /api/funciones · /api/compras"]
+        Vistas["«component»<br/>Vistas Thymeleaf y estáticos<br/>templates/ · static/"]
+        DTOs["«component»<br/>DTOs<br/>Request / Respuesta"]
+    end
+
+    %% ===================== CAPA DE SERVICIOS =====================
+    subgraph SERV["Capa de Servicios"]
+        SUsuario["«component»<br/>UsuarioServicio"]
+        SFuncion["«component»<br/>FuncionServicio"]
+        SCompra["«component»<br/>CompraServicio"]
+        SProducto["«component»<br/>ProductoCatalogoServicio"]
+    end
+
+    %% ===================== DOMINIO =====================
+    subgraph DOM["Dominio"]
+        Modelo["«component»<br/>Modelo de dominio<br/>Usuario · Pelicula · Sala · TipoSala<br/>Funcion · Compra · Entrada · DetalleCompra"]
+        Builder["«component»<br/>Builder<br/>CompraBuilder"]
+        Tarifas["«component»<br/>Tarifas · Strategy<br/>General · Estudiante · Socio · DiaCine"]
+        Validaciones["«component»<br/>Validaciones · Chain of Responsibility<br/>CadenaValidacionCompra + validadores"]
+        Confiteria["«component»<br/>Confitería · Decorator<br/>ProductoBase · ProductoAdicional"]
+        Fabricas["«component»<br/>Fábricas · Factory Method<br/>TipoSala 2D · 3D · VIP"]
+        Puertos{{"«port»<br/>Puertos del dominio<br/>*Repositorio · DisponibilidadAsientos"}}
+    end
+
+    %% ===================== PERSISTENCIA =====================
+    subgraph PERS["Persistencia · PostgreSQL"]
+        Adaptadores["«component»<br/>Adaptadores<br/>*RepositorioPostgres · DisponibilidadAsientosPostgres"]
+        JPA["«component»<br/>Spring Data JPA<br/>*JpaRepository"]
+        Entidades["«component»<br/>Entidades JPA<br/>*Entity"]
+    end
+
+    %% ===================== CONFIGURACIÓN =====================
+    subgraph CFG["Configuración"]
+        CargaInicial["«component»<br/>Carga de datos iniciales<br/>CommandLineRunner: tipos de sala,<br/>salas, películas, funciones, productos"]
+        Jackson["«component»<br/>JacksonConfig"]
+    end
+
+    %% ===================== INFRAESTRUCTURA =====================
+    Flyway["«component»<br/>Flyway<br/>db/migration V1–V5"]
+    DB[("PostgreSQL<br/>cineandes")]
+
+    %% ===================== RELACIONES: WEB =====================
+    Navegador -->|HTTP| CtrlMVC
+    ClienteAPI -->|HTTP · JSON| CtrlREST
+    CtrlMVC -->|renderiza| Vistas
+    CtrlREST --> DTOs
+
+    CtrlMVC --> SERV
+    CtrlMVC --> Confiteria
+    CtrlMVC -.->|"acceso directo: UsuarioRepositorio,<br/>PeliculaRepositorio, SalaRepositorio"| Puertos
+
+    CtrlREST --> SERV
+
+    %% ===================== RELACIONES: SERVICIOS =====================
+    SERV --> Puertos
+    SCompra --> Builder
+    SCompra --> Tarifas
+    SCompra --> Validaciones
+
+    %% ===================== RELACIONES: DOMINIO =====================
+    Validaciones --> Puertos
+    Builder --> Modelo
+    Confiteria --> Modelo
+
+    %% ===================== RELACIONES: PERSISTENCIA =====================
+    Adaptadores -.->|implementa| Puertos
+    Adaptadores --> JPA
+    JPA --> Entidades
+    JPA -->|JDBC| DB
+    Flyway -->|migraciones| DB
+
+    %% ===================== RELACIONES: CONFIGURACIÓN =====================
+    CargaInicial --> Puertos
+    CargaInicial --> Fabricas
+
+    %% ===================== ESTILOS =====================
+    classDef comp fill:#e8f1ff,stroke:#3b6fb6,color:#111,stroke-width:1px
+    classDef puerto fill:#fff4d6,stroke:#c28a00,color:#111,stroke-width:1px
+    classDef externo fill:#eeeeee,stroke:#666666,color:#111,stroke-width:1px
+    classDef bd fill:#e3f6e8,stroke:#2e8b57,color:#111,stroke-width:1px
+
+    class CtrlMVC,CtrlREST,Vistas,DTOs,SUsuario,SFuncion,SCompra,SProducto,Modelo,Builder,Tarifas,Validaciones,Confiteria,Fabricas,Adaptadores,JPA,Entidades,CargaInicial,Jackson,Flyway comp
+    class Puertos puerto
+    class Navegador,ClienteAPI externo
+    class DB bd
+
+    style WEB fill:#f7f9fc,stroke:#3b6fb6,color:#111
+    style SERV fill:#f7f9fc,stroke:#3b6fb6,color:#111
+    style DOM fill:#fffdf5,stroke:#c28a00,color:#111
+    style PERS fill:#f4fbf6,stroke:#2e8b57,color:#111
+    style CFG fill:#f5f5f5,stroke:#888888,color:#111
+
+```
+## Diagrama de base de datos
+```mermaid
+erDiagram
+    USUARIOS {
+        BIGINT id PK
+        VARCHAR(100) nombre
+        VARCHAR(50) username UK
+        VARCHAR(255) contrasena
+        VARCHAR(30) rol
+        INTEGER edad
+        VARCHAR(20) tipo_cliente
+    }
+
+    PELICULAS {
+        BIGINT id PK
+        VARCHAR(150) titulo
+        TEXT sinopsis
+        INTEGER duracion_minutos
+        VARCHAR(20) clasificacion
+        VARCHAR(60) genero
+        VARCHAR(40) idioma
+        VARCHAR(20) formato
+        BOOLEAN activa
+    }
+
+    TIPOS_SALA {
+        BIGINT id PK
+        VARCHAR(50) nombre UK
+        TEXT descripcion
+        NUMERIC recargo_porcentaje
+    }
+
+    SALAS {
+        BIGINT id PK
+        VARCHAR(50) nombre UK
+        INTEGER capacidad
+        INTEGER filas
+        INTEGER columnas
+        BIGINT tipo_sala_id FK
+        BOOLEAN activa
+    }
+
+    FUNCIONES {
+        BIGINT id PK
+        BIGINT pelicula_id FK
+        BIGINT sala_id FK
+        TIMESTAMP fecha_hora
+        NUMERIC precio_base
+        VARCHAR(20) estado
+    }
+
+    COMPRAS {
+        BIGINT id PK
+        BIGINT cliente_id FK
+        BIGINT funcion_id FK
+        VARCHAR(20) estado
+        TIMESTAMP fecha_creacion
+        NUMERIC total
+    }
+
+    ENTRADAS {
+        BIGINT id PK
+        BIGINT compra_id FK
+        VARCHAR(10) codigo_asiento
+        NUMERIC precio
+    }
+
+    DETALLES_COMPRA {
+        BIGINT id PK
+        BIGINT compra_id FK
+        VARCHAR(150) descripcion
+        INTEGER cantidad
+        NUMERIC precio_unitario
+        NUMERIC subtotal
+    }
+
+    PRODUCTOS_CONFITERIA {
+        BIGINT id PK
+        VARCHAR(100) nombre
+        NUMERIC precio
+    }
+
+    TIPOS_SALA ||--o{ SALAS : "clasifica"
+    SALAS ||--o{ FUNCIONES : "aloja"
+    PELICULAS ||--o{ FUNCIONES : "se proyecta en"
+    USUARIOS ||--o{ COMPRAS : "realiza (cliente_id)"
+    FUNCIONES ||--o{ COMPRAS : "es comprada en"
+    COMPRAS ||--|{ ENTRADAS : "contiene"
+    COMPRAS ||--o{ DETALLES_COMPRA : "detalla"
+```
