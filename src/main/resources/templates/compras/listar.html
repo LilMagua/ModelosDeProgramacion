@@ -137,6 +137,16 @@
 
                     </form>
 
+                    <form th:if="${compra.estado.name() == 'CONFIRMADA'}"
+                          th:action="@{/compras/{id}/pagar(id=${compra.id})}"
+                          method="post">
+
+                        <button type="submit" class="btn btn-primario">
+                            Pagar compra
+                        </button>
+
+                    </form>
+
                     <form th:if="${compra.estado.name() == 'PENDIENTE' or compra.estado.name() == 'CONFIRMADA'}"
                           th:action="@{/compras/{id}/cancelar(id=${compra.id})}"
                           method="post">

@@ -2,10 +2,9 @@
 package com.cineandes.web.controladores;
 
 import com.cineandes.dominio.compras.Compra;
-import com.cineandes.dominio.compras.DetalleCompra;
 import com.cineandes.dominio.compras.Entrada;
-import com.cineandes.dominio.excepciones.RecursoNoEncontradoException;
 import com.cineandes.servicios.CompraServicio;
+import com.cineandes.servicios.PagoServicio;
 import com.cineandes.web.dto.CompraRequest;
 import com.cineandes.web.dto.CompraRespuesta;
 
@@ -16,17 +15,23 @@ import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.Map;
 
 // Controlador REST para gestionar las compras.
-// Los errores (400, 404, 409) los convierte a JSON ManejadorErroresRest.
 @RestController
 @RequestMapping("/api/compras")
 public class ComprasRestControlador {
 
     private final CompraServicio compraServicio;
+    private final PagoServicio pagoServicio;
 
-    public ComprasRestControlador(CompraServicio compraServicio) {
+    public ComprasRestControlador(
+            CompraServicio compraServicio,
+            PagoServicio pagoServicio
+    ) {
         this.compraServicio = compraServicio;
+        this.pagoServicio = pagoServicio;
     }
 
     // Consultar todas las compras.
@@ -43,90 +48,112 @@ public class ComprasRestControlador {
 
     // Consultar una compra por su identificador.
     @GetMapping("/{id}")
-    public ResponseEntity<CompraRespuesta> buscarPorId(
-            @PathVariable Long id
-    ) {
+    public ResponseEntity<?> buscarPorId(@PathVariable Long id) {
 
-        Compra compra = compraServicio.buscarPorId(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException(
-                        "La compra no existe"
-                ));
+        Optional<Compra> compra = compraServicio.buscarPorId(id);
 
-        return ResponseEntity.ok(new CompraRespuesta(compra));
+        if (compra.isPresent()) {
+
+            return ResponseEntity.ok(
+                    new CompraRespuesta(compra.get())
+            );
+
+        } else {
+
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body("La compra no existe");
+        }
     }
 
     // Registrar una nueva compra.
     @PostMapping
-    public ResponseEntity<CompraRespuesta> crear(
-            @RequestBody CompraRequest solicitud
-    ) {
+    public ResponseEntity<?> crear(@RequestBody CompraRequest solicitud) {
 
-        validarSolicitud(solicitud);
+        try {
 
-        List<Entrada> entradas = new ArrayList<>();
+            List<Entrada> entradas = new ArrayList<>();
 
-        for (String asiento : solicitud.getAsientos()) {
-            entradas.add(new Entrada(null, asiento, BigDecimal.ZERO));
+            for (String asiento : solicitud.getAsientos()) {
+                entradas.add(new Entrada(null, asiento, BigDecimal.ZERO));
+            }
+
+            Compra compra = compraServicio.crear(
+                    solicitud.getClienteId(),
+                    solicitud.getFuncionId(),
+                    entradas,
+                    solicitud.getDetalles()
+            );
+
+            return ResponseEntity
+                    .status(HttpStatus.CREATED)
+                    .body(new CompraRespuesta(compra));
+
+        } catch (IllegalArgumentException e) {
+
+            return ResponseEntity
+                    .badRequest()
+                    .body(e.getMessage());
         }
-
-        List<DetalleCompra> detalles = solicitud.getDetalles() != null
-                ? solicitud.getDetalles()
-                : new ArrayList<>();
-
-        Compra compra = compraServicio.crear(
-                solicitud.getClienteId(),
-                solicitud.getFuncionId(),
-                entradas,
-                detalles
-        );
-
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(new CompraRespuesta(compra));
     }
 
     // Confirmar una compra mediante la API REST.
     @PostMapping("/{id}/confirmar")
-    public ResponseEntity<CompraRespuesta> confirmar(
-            @PathVariable Long id
-    ) {
+    public ResponseEntity<?> confirmar(@PathVariable Long id) {
 
-        Compra compra = compraServicio.confirmar(id);
+        try {
 
-        return ResponseEntity.ok(new CompraRespuesta(compra));
+            Compra compra = compraServicio.confirmar(id);
+
+            return ResponseEntity.ok(
+                    new CompraRespuesta(compra)
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            return ResponseEntity
+                    .badRequest()
+                    .body(Map.of("error", e.getMessage()));
+        }
     }
 
     // Cancelar una compra mediante la API REST.
     @PostMapping("/{id}/cancelar")
-    public ResponseEntity<CompraRespuesta> cancelar(
-            @PathVariable Long id
-    ) {
+    public ResponseEntity<?> cancelar(@PathVariable Long id) {
 
-        Compra compra = compraServicio.cancelar(id);
+        try {
 
-        return ResponseEntity.ok(new CompraRespuesta(compra));
+            Compra compra = compraServicio.cancelar(id);
+
+            return ResponseEntity.ok(
+                    new CompraRespuesta(compra)
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            return ResponseEntity
+                    .badRequest()
+                    .body(Map.of("error", e.getMessage()));
+        }
     }
 
-    // Comprobar los datos obligatorios de la solicitud.
-    // Sin esto, un campo ausente terminaría en un error 500.
-    private void validarSolicitud(CompraRequest solicitud) {
+    // Pagar una compra mediante la API REST.
+    @PostMapping("/{id}/pagar")
+    public ResponseEntity<?> pagar(@PathVariable Long id) {
 
-        if (solicitud == null) {
-            throw new IllegalArgumentException(
-                    "Los datos de la compra son obligatorios"
+        try {
+
+            Compra compra = pagoServicio.pagar(id);
+
+            return ResponseEntity.ok(
+                    new CompraRespuesta(compra)
             );
-        }
 
-        if (solicitud.getClienteId() == null) {
-            throw new IllegalArgumentException("Debes indicar el cliente");
-        }
+        } catch (IllegalArgumentException e) {
 
-        if (solicitud.getFuncionId() == null) {
-            throw new IllegalArgumentException("Debes indicar la función");
-        }
-
-        if (solicitud.getAsientos() == null) {
-            throw new IllegalArgumentException("Debes indicar los asientos");
+            return ResponseEntity
+                    .badRequest()
+                    .body(Map.of("error", e.getMessage()));
         }
     }
 }
